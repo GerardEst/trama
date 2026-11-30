@@ -11,6 +11,7 @@ import { Component, Input } from '@angular/core'
   styleUrl: './dialog-header.component.css',
 })
 export class DialogHeaderComponent {
-  @Input({ required: true }) eyebrow!: string
+  /** What the dialog is about, over the title; left out when the title says it already. */
+  @Input() eyebrow?: string
   @Input({ required: true }) title!: string
 }

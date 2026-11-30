@@ -128,6 +128,11 @@
   font-weight: 750;
 }
 
+/* Feedback sits close above the person rather than a full gap away. */
+.sidebar__feedback {
+  margin-bottom: calc(-1 * var(--polo-space-3));
+}
+
 /* The person, at the foot of the menu, below everything that moves around the app. */
 .sidebar__user {
   padding-top: var(--polo-space-4);
@@ -193,7 +198,7 @@
   .sidebar {
     position: static;
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-columns: minmax(0, 1fr) auto auto;
     align-items: center;
     gap: var(--polo-space-4);
     height: auto;
@@ -206,14 +211,20 @@
     display: none;
   }
 
-  /* The wordmark and the person share the top row; everything else runs below. */
+  /* The wordmark, feedback and the person share the top row; everything else runs below. */
   .wordmark {
     grid-row: 1;
   }
 
-  .sidebar__user {
+  .sidebar__feedback {
     grid-row: 1;
     grid-column: 2;
+    margin: 0;
+  }
+
+  .sidebar__user {
+    grid-row: 1;
+    grid-column: 3;
     margin: 0;
     padding-top: 0;
     border-top: 0;

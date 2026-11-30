@@ -1,0 +1,52 @@
+<polo-modal-window #window mode="dialog"
+  role="dialog" aria-modal="true" [attr.aria-label]="'dashboard.feedback.title' | t"
+  cdkTrapFocus [cdkTrapFocusAutoCapture]="true" (keydown.escape)="window.close(); $event.stopPropagation()">
+  <polo-dialog-header modal-header [title]="'dashboard.feedback.title' | t">
+    <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+      <path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-4.5 4v-4h0A1.5 1.5 0 0 1 4 14.5z" />
+      <path d="M8.5 8h7M8.5 11.5h4.5" />
+    </svg>
+  </polo-dialog-header>
+  <ng-container modal-content>
+    @if (sent()) {
+      <div class="thanks" role="status">
+        <svg class="thanks__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+          <circle cx="12" cy="12" r="9" /><path d="m8 12.2 2.7 2.7L16.2 9.4" />
+        </svg>
+        <p class="thanks__title">{{ 'dashboard.feedback.thanksTitle' | t }}</p>
+        <p class="thanks__text">{{ 'dashboard.feedback.thanksText' | t }}</p>
+        <button type="button" class="primaryButton" (click)="window.close()" cdkFocusInitial>{{ 'common.close' | t }}</button>
+      </div>
+    } @else {
+      <form class="feedbackForm" (ngSubmit)="send()">
+        <fieldset class="kinds">
+          <legend class="fieldLabel">{{ 'dashboard.feedback.kindLabel' | t }}</legend>
+          @for (option of kinds; track option.value) {
+            <label class="kind" [class.kind--selected]="kind() === option.value">
+              <input type="radio" name="feedback-kind" [value]="option.value" [checked]="kind() === option.value"
+                (change)="kind.set(option.value)" />
+              {{ option.label | t }}
+            </label>
+          }
+        </fieldset>
+        <div class="field">
+          <label class="fieldLabel" for="feedback-message">{{ 'dashboard.feedback.messageLabel' | t }}</label>
+          <textarea id="feedback-message" name="message" rows="6" required cdkFocusInitial
+            [maxlength]="maxLength" [placeholder]="placeholder() | t"
+            [ngModel]="message()" (ngModelChange)="message.set($event)"></textarea>
+          @if (message().length > maxLength * 0.9) {
+            <p class="count">{{ message().length }} / {{ maxLength }}</p>
+          }
+        </div>
+        @if (failed()) {
+          <p class="error" role="alert">{{ 'dashboard.feedback.error' | t }}</p>
+        }
+        <div class="actions">
+          <button type="submit" class="primaryButton" [disabled]="!canSend()" [attr.aria-busy]="sending()">
+            {{ (sending() ? 'dashboard.feedback.sending' : 'dashboard.feedback.send') | t }}
+          </button>
+        </div>
+      </form>
+    }
+  </ng-container>
+</polo-modal-window>

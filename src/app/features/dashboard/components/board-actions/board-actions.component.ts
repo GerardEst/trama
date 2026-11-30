@@ -6,12 +6,14 @@ import { TranslatePipe } from 'src/app/core/i18n/translate.pipe'
 import { ViewportService } from 'src/app/core/services/viewport.service'
 import { tetherPopover } from 'src/app/shared/utils/popover-tether'
 import { StoryMutationService } from 'src/app/shared/services/story-mutation.service'
+import { ModalService } from 'src/app/core/services/modal.service'
+import { FeedbackDialogComponent } from 'src/app/shared/components/feedback/feedback-dialog.component'
 
 let nextId = 0
 
 /**
  * What the author does with the story, at the top right of the board: try it, share it (the one
- * main action), its analytics and its options. The person's own account is a step away, at Home.
+ * main action), its analytics and its options, and a way to send us feedback. The person's own account is a step away, at Home.
  * Phones keep trying and sharing as icons and fold the rest into one menu.
  */
 @Component({
@@ -35,7 +37,8 @@ export class BoardActionsComponent {
     public activeStory: ActiveStoryService,
     public viewport: ViewportService,
     private router: Router,
-    private mutations: StoryMutationService
+    private mutations: StoryMutationService,
+    private modal: ModalService
   ) {}
 
   /** An example not stored yet has no games, nor a page of its own to show them. */
@@ -45,5 +48,10 @@ export class BoardActionsComponent {
 
   openAnalytics() {
     this.router.navigate(['/story', this.activeStory.storyId(), 'statistics'])
+  }
+
+  /** The same dialog as in the dashboard's side menu. */
+  openFeedback() {
+    this.modal.launch(FeedbackDialogComponent)
   }
 }

@@ -5,6 +5,8 @@ import { BoardActionsComponent } from './board-actions.component'
 import { ActiveStoryService } from 'src/app/shared/services/active-story.service'
 import { ViewportService } from 'src/app/core/services/viewport.service'
 import { StoryMutationService } from 'src/app/shared/services/story-mutation.service'
+import { ModalService } from 'src/app/core/services/modal.service'
+import { FeedbackDialogComponent } from 'src/app/shared/components/feedback/feedback-dialog.component'
 
 describe('BoardActionsComponent', () => {
   let component: BoardActionsComponent
@@ -25,24 +27,26 @@ describe('BoardActionsComponent', () => {
     fixture.detectChanges()
   })
 
-  it('tries and shares the story, sharing as the one main action, then its analytics and options, and nothing of the account', () => {
-    expect(names()).toEqual(['Preview', 'Share', 'Analytics', 'Story options'])
+  it('tries and shares the story, sharing as the one main action, then its analytics, options and feedback, and nothing of the account', () => {
+    expect(names()).toEqual(['Preview', 'Share', 'Analytics', 'Story options', 'Send feedback'])
     expect(buttons()[1].classList).toContain('primary')
     expect(buttons().filter((button) => button.classList.contains('primary')).length).toBe(1)
     // The person's account is a step away, at Home, not among the story's actions.
     expect(host().querySelector('polo-user-menu')).toBeNull()
   })
 
-  it('asks for the preview, the share dialog and the options, and opens the analytics page', () => {
+  it('asks for the preview, the share dialog and the options, and opens the analytics page and the feedback dialog', () => {
     const preview = spyOn(component.previewRequested, 'emit')
     const share = spyOn(component.shareRequested, 'emit')
     const options = spyOn(component.optionsRequested, 'emit')
     const navigate = spyOn(TestBed.inject(Router), 'navigate').and.resolveTo(true)
+    const launch = spyOn(TestBed.inject(ModalService), 'launch')
     for (const button of buttons()) button.click()
     expect(preview).toHaveBeenCalledTimes(1)
     expect(share).toHaveBeenCalledTimes(1)
     expect(navigate).toHaveBeenCalledWith(['/story', 'story-1', 'statistics'])
     expect(options).toHaveBeenCalledTimes(1)
+    expect(launch).toHaveBeenCalledOnceWith(FeedbackDialogComponent)
   })
 
   it('keeps the analytics closed for an example that is not stored yet', () => {
@@ -54,7 +58,7 @@ describe('BoardActionsComponent', () => {
   it('drops the preview button while the preview is open beside the board', () => {
     fixture.componentRef.setInput('previewOpen', true)
     fixture.detectChanges()
-    expect(names()).toEqual(['Share', 'Analytics', 'Story options'])
+    expect(names()).toEqual(['Share', 'Analytics', 'Story options', 'Send feedback'])
   })
 
   it('keeps trying and sharing as icons on phones and folds the rest into one menu', () => {
@@ -67,7 +71,7 @@ describe('BoardActionsComponent', () => {
     const menu = host().querySelector<HTMLElement>('.moreMenu')!
     expect(more.getAttribute('popovertarget')).toBe(menu.id)
     expect(Array.from(menu.querySelectorAll('button, a')).map((item) => item.textContent?.trim()))
-      .toEqual(['Analytics', 'Story options'])
+      .toEqual(['Analytics', 'Story options', 'Send feedback'])
     expect(host().querySelector('polo-user-menu')).toBeNull()
   })
 })

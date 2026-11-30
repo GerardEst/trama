@@ -575,4 +575,31 @@ export class DatabaseService implements OnDestroy {
     if (user) this.user.set({ ...user, profile: { ...user.profile, subscription_status: 'canceled' } })
     return true
   }
+
+  /**
+   * Stores a message from the feedback dialog. The `feedback` table only accepts inserts from
+   * signed-in authors, in their own name (its `profile_id` defaults to `auth.uid()`), and nobody can
+   * read it back through the API, so the row is not selected after inserting it.
+   */
+  async sendFeedback(feedback: FeedbackMessage): Promise<boolean> {
+    if (!this.user()) return false
+    const { error } = await this.supabase.from('feedback').insert({
+      kind: feedback.kind,
+      message: feedback.message,
+      page: feedback.page.slice(0, 500),
+      lang: feedback.lang,
+      user_agent: navigator.userAgent.slice(0, 500),
+    })
+    if (error) console.error('Could not send the feedback', error)
+    return !error
+  }
+}
+
+export type FeedbackKind = 'idea' | 'problem' | 'other'
+
+export interface FeedbackMessage {
+  kind: FeedbackKind
+  message: string
+  page: string
+  lang: string
 }

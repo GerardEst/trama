@@ -1,0 +1,198 @@
+polo-modal-window {
+  --polo-dialog-width: min(520px, calc(100vw - 32px));
+  --polo-modal-padding: 24px;
+  --polo-modal-content-inset: 0px;
+  --polo-modal-gap: 20px;
+  --polo-modal-radius: var(--polo-radius-card);
+  --polo-modal-shadow: var(--polo-shadow-popover);
+  --polo-modal-max-height: calc(100dvh - 32px);
+  --polo-modal-body-overflow: auto;
+  --polo-modal-empty-options-display: none;
+  display: block;
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+}
+
+p {
+  margin: 0;
+}
+
+.feedbackForm {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  color: var(--polo-color-text);
+}
+
+.fieldLabel {
+  padding: 0;
+  color: var(--polo-color-text);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+.kinds {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.kinds legend {
+  margin-bottom: 8px;
+}
+
+.kind {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 6px 14px;
+  border: 1px solid var(--polo-color-border);
+  border-radius: 999px;
+  background: var(--polo-color-surface);
+  color: var(--polo-color-text);
+  font: 600 13px/1.3 var(--polo-font-ui);
+  cursor: pointer;
+  transition: background-color 150ms ease, border-color 150ms ease;
+}
+
+.kind:hover {
+  border-color: var(--polo-color-border-hover);
+}
+
+.kind--selected {
+  border-color: var(--polo-color-action);
+  background: var(--polo-color-action-soft);
+  color: var(--polo-color-action);
+}
+
+/* The radio itself stays for keyboards and screen readers; the pill shows which one is chosen. */
+.kind input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.kind:has(input:focus-visible) {
+  outline: 2px solid var(--polo-color-focus);
+  outline-offset: 2px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+textarea {
+  min-height: 140px;
+  padding: 10px 12px;
+  border: 1px solid var(--polo-color-border-strong);
+  border-radius: var(--polo-radius-control);
+  background: var(--polo-color-surface);
+  color: var(--polo-color-text);
+  font: 400 14px/1.55 var(--polo-font-ui);
+  resize: vertical;
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+
+textarea::placeholder {
+  color: var(--polo-color-placeholder);
+}
+
+textarea:focus {
+  border-color: var(--polo-color-focus);
+  outline: none;
+  box-shadow: 0 0 0 3px var(--polo-color-focus-ring);
+}
+
+.count {
+  align-self: flex-end;
+  color: var(--polo-color-text-muted);
+  font-size: 12px;
+}
+
+.error {
+  padding: 10px 12px;
+  border-radius: var(--polo-radius-control);
+  background: var(--polo-color-danger-soft);
+  color: var(--polo-color-danger-text);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+.primaryButton {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 10px 20px;
+  border: 1px solid transparent;
+  border-radius: var(--polo-radius-control);
+  background: var(--polo-color-action);
+  color: var(--polo-color-text-on-action);
+  font: 650 14px/1.4 var(--polo-font-ui);
+  cursor: pointer;
+  transition: background-color 150ms ease;
+}
+
+.primaryButton:hover:not(:disabled) {
+  background: var(--polo-color-action-hover);
+}
+
+.primaryButton:focus-visible {
+  outline: 2px solid var(--polo-color-focus);
+  outline-offset: 2px;
+}
+
+.primaryButton:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.thanks {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 0 4px;
+  text-align: center;
+}
+
+.thanks__icon {
+  width: 44px;
+  height: 44px;
+  color: var(--polo-color-success);
+}
+
+.thanks__title {
+  color: var(--polo-color-text-strong);
+  font-size: 17px;
+  font-weight: 750;
+}
+
+.thanks__text {
+  max-width: 36ch;
+  margin-bottom: 10px;
+  color: var(--polo-color-text-secondary);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+@media (max-width: 480px) {
+  .actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}

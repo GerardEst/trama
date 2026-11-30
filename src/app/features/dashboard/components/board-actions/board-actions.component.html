@@ -30,6 +30,10 @@
         <img width="16" src="/assets/icons/configuration.svg" alt="" />
         {{ 'dashboard.top.options' | t }}
       </button>
+      <button class="moreMenu__item" type="button" (click)="more.hidePopover(); openFeedback()">
+        <img width="16" src="/assets/icons/feedback.svg" alt="" />
+        {{ 'dashboard.feedback.open' | t }}
+      </button>
     </div>
   } @else {
     <polo-basic-button
@@ -42,6 +46,11 @@
       icon="/assets/icons/configuration.svg"
       [title]="'dashboard.top.options' | t"
       (click)="optionsRequested.emit()"
+    ></polo-basic-button>
+    <polo-basic-button
+      icon="/assets/icons/feedback.svg"
+      [title]="'dashboard.feedback.open' | t"
+      (click)="openFeedback()"
     ></polo-basic-button>
   }
 </div>
