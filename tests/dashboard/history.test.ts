@@ -1,9 +1,10 @@
 import { expect, Page, test } from '@playwright/test'
 import { tree } from '../../src/app/core/interfaces/interfaces'
 import { environment } from '../../src/environments/environment'
+import { consentAnswered } from '../consent-answered'
 
 // All Supabase traffic is intercepted; no real account or prepared auth state is needed.
-test.use({ storageState: { cookies: [], origins: [] } })
+test.use({ storageState: consentAnswered })
 
 async function mockHistoryStory(page: Page) {
   const authorId = '00000000-0000-4000-8000-000000000021'

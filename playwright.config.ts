@@ -1,5 +1,6 @@
 import { defineConfig, devices } from '@playwright/test'
 import 'dotenv/config'
+import { appURL, consentAnswered } from './tests/consent-answered'
 
 /**
  * Read environment variables from file.
@@ -25,7 +26,7 @@ export default defineConfig({
   /* Shared settings for all the projects below. See https://playwright.dev/docs/api/class-testoptions. */
   use: {
     /* Base URL to use in actions like `await page.goto('/')`. */
-    baseURL: process.env['CI'] ? 'https://trama.app' : 'http://localhost:4200',
+    baseURL: appURL,
 
     /* The app follows the browser language; existing assertions are written in English. */
     locale: 'en-US',
@@ -56,6 +57,7 @@ export default defineConfig({
         ...devices['Desktop Chrome'],
         ...devices['Desktop Firefox'],
         ...devices['Desktop Safari'],
+        storageState: consentAnswered,
       },
     },
     {

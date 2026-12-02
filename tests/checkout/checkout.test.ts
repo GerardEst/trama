@@ -1,12 +1,13 @@
 import { expect, Page, test } from '@playwright/test'
 import { environment as production } from '../../src/environments/environment'
 import { environment as development } from '../../src/environments/environment.development'
+import { consentAnswered } from '../consent-answered'
 
 const environment = process.env['CI'] ? production : development
 
 // Synthetic auth only. Stripe and Supabase requests are intercepted: no account or charge is created.
 // Creator is free for now, so these check that nothing opens its checkout.
-test.use({ storageState: { cookies: [], origins: [] } })
+test.use({ storageState: consentAnswered })
 
 async function mockCheckout(page: Page, options: { invalidPassword?: boolean; confirmEmail?: boolean; signedIn?: boolean } = {}) {
   const user = {

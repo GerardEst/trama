@@ -1,9 +1,10 @@
 import { expect, test } from '@playwright/test'
 import type { tree } from '../../src/app/core/interfaces/interfaces'
 import { environment } from '../../src/environments/environment'
+import { consentAnswered } from '../consent-answered'
 
 // Synthetic credentials and intercepted requests only; no real project writes.
-test.use({ storageState: { cookies: [], origins: [] } })
+test.use({ storageState: consentAnswered })
 
 test('moves and reconnects Start, previews its destination and allows deleting node_0', async ({ page }) => {
   const storyId = '00000000-0000-4000-8000-000000000052'

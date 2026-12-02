@@ -1,8 +1,9 @@
 import { expect, Page, test } from '@playwright/test'
 import { environment } from '../../src/environments/environment'
+import { consentAnswered } from '../consent-answered'
 
 // All Supabase and optimization requests are mocked; no real account is required.
-test.use({ storageState: { cookies: [], origins: [] } })
+test.use({ storageState: consentAnswered })
 
 const apiUrl = environment.apiUrl
 const authorId = '00000000-0000-4000-8000-000000000033'

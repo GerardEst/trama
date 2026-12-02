@@ -1,9 +1,10 @@
 import { test, expect, type Page } from '@playwright/test'
 import type { tree } from '../../src/app/core/interfaces/interfaces'
 import { environment } from '../../src/environments/environment'
+import { consentAnswered } from '../consent-answered'
 
 // All credentials and backend responses are synthetic; no real story is touched.
-test.use({ storageState: { cookies: [], origins: [] } })
+test.use({ storageState: consentAnswered })
 
 async function openStory(page: Page, theme: 'light' | 'dark' = 'light') {
   const storyId = '00000000-0000-4000-8000-000000000062'

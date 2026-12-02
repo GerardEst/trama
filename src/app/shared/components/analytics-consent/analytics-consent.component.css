@@ -1,0 +1,67 @@
+:host {
+  position: fixed;
+  inset-inline-end: var(--polo-space-4);
+  inset-block-end: var(--polo-space-4);
+  z-index: 30;
+  inline-size: min(380px, calc(100vw - 2 * var(--polo-space-4)));
+}
+
+.consent {
+  display: grid;
+  gap: var(--polo-space-2);
+  padding: var(--polo-space-4);
+  border: 1px solid var(--polo-color-border);
+  border-radius: var(--polo-radius-card);
+  background: var(--polo-color-surface);
+  box-shadow: var(--polo-shadow-popover);
+  color: var(--polo-color-text);
+  font-family: var(--polo-font-ui);
+}
+
+.consent__title {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--polo-color-text-strong);
+}
+
+.consent__text {
+  margin: 0;
+  font-size: 0.875rem;
+  line-height: 1.45;
+  color: var(--polo-color-text-secondary);
+}
+
+.consent__link {
+  color: var(--polo-color-action);
+}
+
+.consent__actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--polo-space-2);
+  margin-block-start: var(--polo-space-2);
+}
+
+/* Accepting and rejecting look the same: neither answer is nudged. */
+.consent__button {
+  padding: var(--polo-space-2) var(--polo-space-3);
+  border: 1px solid var(--polo-color-border-strong);
+  border-radius: var(--polo-radius-control);
+  background: var(--polo-color-surface);
+  color: var(--polo-color-text-strong);
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.consent__button:hover {
+  border-color: var(--polo-color-border-hover);
+  background: var(--polo-color-action-soft);
+}
+
+.consent__button:focus-visible {
+  outline: 2px solid var(--polo-color-focus);
+  outline-offset: 2px;
+}

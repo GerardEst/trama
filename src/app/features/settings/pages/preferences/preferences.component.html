@@ -29,5 +29,14 @@
       </div>
       <polo-language-selector></polo-language-selector>
     </li>
+    <li class="setting">
+      <div class="setting__text">
+        <p class="setting__label">{{ 'settings.preferences.analytics' | t }}</p>
+        <p class="setting__hint">{{ 'settings.preferences.analyticsHint' | t }}</p>
+      </div>
+      <polo-toggle [label]="'settings.preferences.analytics' | t" [hideLabel]="true"
+        [checked]="analytics.consent() === 'granted'"
+        (checkedChange)="analytics.decide($event ? 'granted' : 'denied')" />
+    </li>
   </ul>
 </div>

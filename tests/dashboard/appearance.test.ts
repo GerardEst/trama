@@ -1,8 +1,9 @@
 import { test, expect, type Page } from '@playwright/test'
 import { environment } from '../../src/environments/environment'
+import { consentAnswered } from '../consent-answered'
 
 // No real session or database: intercept every backend request before navigating.
-test.use({ storageState: { cookies: [], origins: [] } })
+test.use({ storageState: consentAnswered })
 
 async function openWorkspace(page: Page) {
   const authorId = '00000000-0000-4000-8000-000000000021'

@@ -1,9 +1,10 @@
 import { expect, Page, test } from '@playwright/test'
 import { tree } from '../../src/app/core/interfaces/interfaces'
 import { environment } from '../../src/environments/environment'
+import { consentAnswered } from '../consent-answered'
 
 // These regressions also run without an authenticated dashboard setup.
-test.use({ storageState: { cookies: [], origins: [] } })
+test.use({ storageState: consentAnswered })
 
 async function mockStory(page: Page) {
   const authorId = '00000000-0000-4000-8000-000000000011'

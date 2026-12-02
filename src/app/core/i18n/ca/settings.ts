@@ -23,6 +23,15 @@ export const settings: Dictionary['settings'] = {
     nightModeHint: 'Colors foscos a tot Trama.',
     helpHint: 'Els petits botons ? que expliquen cada part de l’editor.',
     languageHint: 'L’idioma de Trama, no el de les teves històries.',
+    analytics: 'Analítica d’ús',
+    analyticsHint: 'Una galeta que vincula l’ús que fas de Trama al teu compte, per millorar l’aplicació. Desactivada, les visites només es compten sense galetes.',
+  },
+  consent: {
+    title: 'Ens ajudes a millorar Trama?',
+    text: 'Hem actualitzat la política de privacitat. Si acceptes, PostHog desarà una galeta d’analítica i vincularà l’ús que fas de Trama al teu compte, per saber què funciona i què no. Si la rebutges, continuarem comptant les visites sense galetes, com fins ara. Ho pots canviar quan vulguis a Preferències.',
+    policy: 'Política de privacitat',
+    accept: 'Acceptar',
+    reject: 'Rebutjar',
   },
   billing: {
     nav: 'Pla i facturació',

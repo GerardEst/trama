@@ -1,1 +1,4 @@
 <router-outlet></router-outlet>
+@if (analytics.askConsent()) {
+  <polo-analytics-consent></polo-analytics-consent>
+}

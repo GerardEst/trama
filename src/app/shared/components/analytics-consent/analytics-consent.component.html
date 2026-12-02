@@ -1,0 +1,15 @@
+<section class="consent" role="region" aria-labelledby="analytics-consent-title">
+  <h2 class="consent__title" id="analytics-consent-title">{{ 'settings.consent.title' | t }}</h2>
+  <p class="consent__text">{{ 'settings.consent.text' | t }}</p>
+  <p class="consent__text">
+    <a class="consent__link" [href]="privacyUrl()">{{ 'settings.consent.policy' | t }}</a>
+  </p>
+  <div class="consent__actions">
+    <button class="consent__button" type="button" (click)="analytics.decide('denied')">
+      {{ 'settings.consent.reject' | t }}
+    </button>
+    <button class="consent__button" type="button" (click)="analytics.decide('granted')">
+      {{ 'settings.consent.accept' | t }}
+    </button>
+  </div>
+</section>

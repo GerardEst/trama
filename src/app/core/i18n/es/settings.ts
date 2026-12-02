@@ -23,6 +23,15 @@ export const settings: Dictionary['settings'] = {
     nightModeHint: 'Colores oscuros en todo Trama.',
     helpHint: 'Los pequeños botones ? que explican cada parte del editor.',
     languageHint: 'El idioma de Trama, no el de tus historias.',
+    analytics: 'Analítica de uso',
+    analyticsHint: 'Una cookie que vincula el uso que haces de Trama a tu cuenta, para mejorar la aplicación. Desactivada, las visitas solo se cuentan sin cookies.',
+  },
+  consent: {
+    title: '¿Nos ayudas a mejorar Trama?',
+    text: 'Hemos actualizado la política de privacidad. Si aceptas, PostHog guardará una cookie de analítica y vinculará el uso que haces de Trama a tu cuenta, para saber qué funciona y qué no. Si la rechazas, seguiremos contando las visitas sin cookies, como hasta ahora. Puedes cambiarlo cuando quieras en Preferencias.',
+    policy: 'Política de privacidad',
+    accept: 'Aceptar',
+    reject: 'Rechazar',
   },
   billing: {
     nav: 'Plan y facturación',

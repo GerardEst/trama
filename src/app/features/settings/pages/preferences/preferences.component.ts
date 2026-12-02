@@ -4,8 +4,12 @@ import { ContextHelpService } from 'src/app/shared/context-help/context-help.ser
 import { LanguageSelectorComponent } from 'src/app/shared/components/ui/language-selector/language-selector.component'
 import { ToggleComponent } from 'src/app/shared/components/ui/toggle/toggle.component'
 import { TranslatePipe } from 'src/app/core/i18n/translate.pipe'
+import { AnalyticsService } from 'src/app/core/services/analytics.service'
 
-/** How Trama looks and talks to the person, on this device: the theme, the help and the language. */
+/**
+ * How Trama looks and talks to the person, on this device: the theme, the help, the language
+ * and whether PostHog may link their use of Trama to their account.
+ */
 @Component({
   selector: 'polo-settings-preferences',
   standalone: true,
@@ -16,4 +20,5 @@ import { TranslatePipe } from 'src/app/core/i18n/translate.pipe'
 export class PreferencesComponent {
   readonly theme = inject(ThemeService)
   readonly help = inject(ContextHelpService)
+  readonly analytics = inject(AnalyticsService)
 }

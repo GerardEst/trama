@@ -1,9 +1,10 @@
 import { expect, Page, test } from '@playwright/test'
 import { environment } from '../../src/environments/environment'
 import { publishedStory } from '../playground/mock-story'
+import { consentAnswered } from '../consent-answered'
 
 // All auth, story reads and writes are intercepted. No real account or production writes.
-test.use({ storageState: { cookies: [], origins: [] } })
+test.use({ storageState: consentAnswered })
 
 async function prepareAuthor(page: Page) {
   const user = { id: '00000000-0000-4000-8000-000000000011', email: 'sharing-test@example.com', aud: 'authenticated', role: 'authenticated' }

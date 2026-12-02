@@ -21,6 +21,15 @@ export const settings = {
     nightModeHint: 'Dark colours everywhere in Trama.',
     helpHint: 'The small ? buttons that explain each part of the editor.',
     languageHint: 'The language of Trama itself, not of your stories.',
+    analytics: 'Usage analytics',
+    analyticsHint: 'A cookie that links how you use Trama to your account, so we can improve the app. Off, visits are only counted without cookies.',
+  },
+  consent: {
+    title: 'Help us improve Trama?',
+    text: 'We have updated our privacy policy. If you accept, PostHog will keep an analytics cookie and link how you use Trama to your account, so we can see what works and what does not. If you decline, we keep counting visits without cookies, as until now. You can change this at any time in Preferences.',
+    policy: 'Privacy policy',
+    accept: 'Accept',
+    reject: 'Decline',
   },
   billing: {
     nav: 'Plan and billing',

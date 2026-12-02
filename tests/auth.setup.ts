@@ -14,5 +14,8 @@ setup('authenticate', async ({ page }) => {
 
   await expect(page.getByText('Trama')).toBeVisible()
 
+  // Answered once here, so the saved state does not show the analytics question to every test.
+  await page.getByRole('button', { name: 'Decline' }).click()
+
   await page.context().storageState({ path: authFile })
 })

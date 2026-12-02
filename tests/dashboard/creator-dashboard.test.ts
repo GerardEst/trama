@@ -1,8 +1,9 @@
 import { expect, Page, test } from '@playwright/test'
 import { environment } from '../../src/environments/environment'
+import { consentAnswered } from '../consent-answered'
 
 // Synthetic credentials and intercepted requests only; no real project writes.
-test.use({ storageState: { cookies: [], origins: [] } })
+test.use({ storageState: consentAnswered })
 
 const user = {
   id: '00000000-0000-4000-8000-000000000061', email: 'creator-test@example.com', aud: 'authenticated', role: 'authenticated',
