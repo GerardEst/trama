@@ -24,6 +24,7 @@
   (pointermove)="checkDrag($event)"
   (pointerup)="checkDragStop($event)"
   (pointercancel)="cancelJoin($event)"
+  (lostpointercapture)="cancelJoin($event)"
   (click)="closeContextMenu()"
 >
   @if (contextMenuActive) {

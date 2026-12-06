@@ -110,8 +110,70 @@ for (const theme of ['light', 'dark'] as const) {
   })
 }
 
+test('clicking an output previews and completes a connection (mocked backend)', async ({ page }) => {
+  const savedTree = await openStory(page)
+  const board = page.locator('.board')
+  const source = page.locator('[data-board-origin="answer_1_1"]')
+  const target = page.locator('.node[data-board-join-node="node_3"] .node__header')
+  const preview = board.locator('path[stroke-dasharray]')
+
+  await source.hover()
+  await page.mouse.down()
+  await target.hover()
+  await source.hover()
+  await page.mouse.up()
+  await expect(preview).toHaveCount(0)
+
+  await source.click()
+  await expect(source).toHaveClass(/union_point--joining/)
+  const initialPath = await preview.getAttribute('d')
+  await target.hover()
+  await expect(preview).not.toHaveAttribute('d', initialPath!)
+  expect(savedTree().nodes[1].answers?.[1].join).toBeUndefined()
+
+  await target.click()
+  await expect.poll(() => savedTree().nodes[1].answers?.[1].join).toEqual([{ node: 'node_3', toAnswer: false }])
+  await expect(preview).toHaveCount(0)
+  await expect(source).not.toHaveClass(/union_point--joining/)
+
+  const fallback = page.locator('[data-board-origin="condition_2_fallback"]')
+  await fallback.click()
+  await page.keyboard.press('Escape')
+  await expect(preview).toHaveCount(0)
+  await fallback.click()
+  await fallback.click()
+  await expect(preview).toHaveCount(0)
+  expect(savedTree().nodes[2].fallbackCondition?.join).toBeUndefined()
+
+  await fallback.click()
+  const bounds = (await target.boundingBox())!
+  const empty = { x: bounds.x + bounds.width + 75, y: bounds.y + bounds.height / 2 }
+  expect(await page.evaluate(({ x, y }) => document.elementFromPoint(x, y)?.matches('.board'), empty)).toBe(true)
+  await page.mouse.click(empty.x, empty.y)
+  await expect.poll(() => savedTree().nodes.length).toBe(5)
+  const created = savedTree().nodes[4]
+  expect(created.type).toBe('content')
+  expect(savedTree().nodes[2].fallbackCondition?.join).toEqual([{ node: created.id, toAnswer: false }])
+  await expect(preview).toHaveCount(0)
+})
+
 test.describe('touch connection tabs', () => {
   test.use({ hasTouch: true })
+
+  test('taps the start output and the first node (mocked backend)', async ({ page }) => {
+    const savedTree = await openStory(page)
+    const source = page.locator('[data-board-origin="@entry"]')
+    const target = page.locator('.node[data-board-join-node="node_1"] .node__header')
+
+    await source.tap()
+    await expect(source).toHaveClass(/union_point--joining/)
+    expect(savedTree().entryPoint?.targetNodeId).toBe('node_0')
+
+    await target.tap()
+    await expect.poll(() => savedTree().entryPoint?.targetNodeId).toBe('node_1')
+    await expect(source).not.toHaveClass(/union_point--joining/)
+  })
+
   test('keeps the visible tab compact but exposes a 44px touch target (mocked backend)', async ({ page }) => {
     await openStory(page)
     const source = page.locator('[data-board-origin="node_0"]')

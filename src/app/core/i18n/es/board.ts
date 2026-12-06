@@ -4,7 +4,7 @@ export const board: Dictionary['board'] = {
   entryPoint: {
     label: 'Inicio',
     move: 'Mueve el punto de inicio',
-    connect: 'Arrastra hasta un nodo para empezar la historia allí',
+    connect: 'Haz clic y elige el primer nodo o arrastra el conector hasta él',
     disconnected: 'Conecta Inicio a un nodo para jugar.',
   },
   groups: {
@@ -60,7 +60,7 @@ export const board: Dictionary['board'] = {
     },
   },
   joins: {
-    connect: 'Arrastra hasta un nodo para conectar la historia',
+    connect: 'Haz clic o arrastra para conectar con un nodo o crear uno',
     title: 'Opciones de la conexión',
     delete: 'Eliminar conexión',
   },

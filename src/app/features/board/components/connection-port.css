@@ -31,10 +31,15 @@
   pointer-events: none;
 }
 .union_point--hasJoin,
+.union_point--joining,
 .union_point:hover {
   color: var(--polo-color-action);
   background: var(--polo-color-action-soft);
   border-color: var(--polo-color-focus);
+}
+.union_point--joining {
+  outline: 2px solid var(--polo-color-focus);
+  outline-offset: 2px;
 }
 @media (pointer: coarse) {
   .union_point::before {

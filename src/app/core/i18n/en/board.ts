@@ -2,7 +2,7 @@ export const board = {
   entryPoint: {
     label: 'Start',
     move: 'Move the starting point',
-    connect: 'Drag to a node to start the story there',
+    connect: 'Click and choose the first node, or drag the connector to it',
     disconnected: 'Connect Start to a node to play.',
   },
   groups: {
@@ -58,7 +58,7 @@ export const board = {
     },
   },
   joins: {
-    connect: 'Drag to a node to connect the story',
+    connect: 'Click or drag to connect to a node or create one',
     title: 'Join options',
     delete: 'Delete join',
   },

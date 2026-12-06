@@ -85,6 +85,15 @@ interface BoardJoinTarget {
   toAnswer: boolean
   anchor: HTMLElement
 }
+
+interface JoinPress {
+  pointerId: number
+  storyId: string
+  start: BoardPoint
+  moved: boolean
+  placing: boolean
+}
+
 import { TranslatePipe } from 'src/app/core/i18n/translate.pipe'
 import { I18nService } from 'src/app/core/i18n/i18n.service'
 import { ContextHelpComponent } from 'src/app/shared/context-help/context-help.component'
@@ -96,6 +105,7 @@ export type CreatableNodeType = 'text' | 'content' | 'distributor' | 'end'
 
 /** A new node's size before it is measured, to centre it where it is created. */
 const NEW_NODE_SIZE = { width: 260, height: 160 }
+const JOIN_CLICK_TOLERANCE_PX = 5
 
 @Component({
   selector: 'polo-board',
@@ -154,9 +164,9 @@ export class BoardComponent implements OnInit, AfterViewInit, OnDestroy {
     this.openContextMenu(event)
     this.changeDetector.markForCheck()
   })
-  // Drags to join
   joinStroke?: BoardJoinStroke
-  private joinPointerId?: number
+  private joinPress?: JoinPress
+  private joinPlacement?: AbortController
   private readonly groupNavigation = signal<
     { storyId: string; groupId?: string } | undefined
   >(undefined)
@@ -387,10 +397,11 @@ export class BoardComponent implements OnInit, AfterViewInit, OnDestroy {
 
   handleEscape() {
     this.dragAutoPan.stop()
-    const wasInteracting = this.isDrawingJoin || this.selectionPointerId !== undefined
-    if (this.isDrawingJoin) this.stopDragging()
-    if (this.selectionPointerId !== undefined) this.stopSelection()
-    if (wasInteracting) this.panzoom.resumeDrag()
+    this.stopJoin()
+    if (this.selectionPointerId !== undefined) {
+      this.stopSelection()
+      this.panzoom.resumeDrag()
+    }
     this.selectedNodeIds = new Set()
   }
 
@@ -404,8 +415,7 @@ export class BoardComponent implements OnInit, AfterViewInit, OnDestroy {
       // On macOS, Ctrl+click is a right click: the marquee it starts is not a request for the menu.
       if (this.selectionPointerId !== undefined) return
       if (this.isDrawingJoin) {
-        this.stopDragging()
-        this.panzoom.resumeDrag()
+        this.stopJoin()
       } else {
         this.openContextMenu(event)
       }
@@ -444,6 +454,7 @@ export class BoardComponent implements OnInit, AfterViewInit, OnDestroy {
 
   ngOnDestroy() {
     this.longPress.cancel()
+    this.stopJoin()
     this.cancelNodeReveal()
     this.dragAutoPan.destroy()
     this.panzoom.destroy()
@@ -783,7 +794,7 @@ export class BoardComponent implements OnInit, AfterViewInit, OnDestroy {
   checkDragStart(event: PointerEvent) {
     // Any new press, such as a second finger for a pinch, ends the previous one.
     this.longPress.cancel()
-    if (event.button !== 0) return
+    if (event.button !== 0 || this.joinPress || this.selectionPointerId !== undefined) return
     this.dragAutoPan.prepare(event)
 
     const board = this.boardElement?.nativeElement
@@ -820,12 +831,23 @@ export class BoardComponent implements OnInit, AfterViewInit, OnDestroy {
     const originId = origin?.dataset['boardOrigin']
     if (!origin || !originId || !board?.contains(origin)) return
 
+    this.closeContextMenu()
     this.joinStroke = {
       originId,
       from: origin,
       to: { x: event.clientX, y: event.clientY },
     }
-    this.joinPointerId = event.pointerId
+    this.captureJoinPress(board, event, false)
+  }
+
+  private captureJoinPress(board: HTMLElement, event: PointerEvent, placing: boolean) {
+    this.joinPress = {
+      pointerId: event.pointerId,
+      storyId: this.activeStory.storyId(),
+      start: { x: event.clientX, y: event.clientY },
+      moved: false,
+      placing,
+    }
     board.setPointerCapture(event.pointerId)
     this.panzoom.pauseDrag()
   }
@@ -843,9 +865,11 @@ export class BoardComponent implements OnInit, AfterViewInit, OnDestroy {
       this.updateSelection(event)
       return
     }
-    if (!this.joinStroke || event.pointerId !== this.joinPointerId) return
+    const press = this.joinPress
+    if (!this.joinStroke || (press && event.pointerId !== press.pointerId)) return
+    if (press) press.moved ||= this.joinPressMoved(press, event)
 
-    const joinTarget = this.getJoinTarget(event)
+    const joinTarget = this.getJoinTarget(this.getElementAtPointer(event))
     const to = joinTarget
       ? this.getElementCenter(joinTarget.anchor)
       : { x: event.clientX, y: event.clientY }
@@ -863,17 +887,29 @@ export class BoardComponent implements OnInit, AfterViewInit, OnDestroy {
     }
     if (event.button !== 0) return
 
+    const press = this.joinPress
+    if (press && event.pointerId !== press.pointerId) return
     const stroke = this.joinStroke
-    if (!stroke || event.pointerId !== this.joinPointerId) {
+    if (!stroke || !press) {
       this.panzoom.resumeDrag()
+      return
+    }
+    const board = this.boardElement?.nativeElement
+    if (!board?.contains(stroke.from) || press.storyId !== this.activeStory.storyId()) {
+      this.stopJoin()
       return
     }
 
     const elementAtPointer = this.getElementAtPointer(event)
-    const returnedToOrigin = elementAtPointer === stroke.from
+    const returnedToOrigin = stroke.from.contains(elementAtPointer ?? null)
+    const moved = press.moved || this.joinPressMoved(press, event)
+    if (!press.placing && !moved && returnedToOrigin) {
+      this.waitForJoinPlacement(board, stroke, press.storyId)
+      return
+    }
 
-    if (!returnedToOrigin) {
-      const joinTarget = this.getJoinTarget(event)
+    if (!returnedToOrigin && (!press.placing || !moved)) {
+      const joinTarget = this.getJoinTarget(elementAtPointer)
       if (joinTarget) {
         this.storyEditor.updateJoinOfOption(
           stroke.originId,
@@ -888,8 +924,32 @@ export class BoardComponent implements OnInit, AfterViewInit, OnDestroy {
       }
     }
 
-    this.stopDragging()
-    this.panzoom.resumeDrag()
+    this.stopJoin()
+  }
+
+  private joinPressMoved(press: JoinPress, event: BoardPoint) {
+    return Math.hypot(event.x - press.start.x, event.y - press.start.y) >= JOIN_CLICK_TOLERANCE_PX
+  }
+
+  private waitForJoinPlacement(board: HTMLElement, stroke: BoardJoinStroke, storyId: string) {
+    this.releaseJoinPress()
+    stroke.from.classList.add('union_point--joining')
+    this.joinStroke = { ...stroke, to: this.getElementCenter(stroke.from) }
+    const placement = new AbortController()
+    this.joinPlacement = placement
+    // Capture the next press before node controls can edit, focus or start a drag.
+    board.ownerDocument.addEventListener('pointerdown', (event) => {
+      if (!event.composedPath().includes(board) || !board.contains(stroke.from) || storyId !== this.activeStory.storyId()) {
+        this.stopJoin()
+        this.changeDetector.markForCheck()
+        return
+      }
+      if (event.button !== 0) return
+      placement.abort()
+      event.preventDefault()
+      event.stopPropagation()
+      this.captureJoinPress(board, event, true)
+    }, { capture: true, signal: placement.signal })
   }
 
   cancelJoin(event: PointerEvent) {
@@ -900,26 +960,24 @@ export class BoardComponent implements OnInit, AfterViewInit, OnDestroy {
       this.panzoom.resumeDrag()
       return
     }
-    if (event.pointerId !== this.joinPointerId) return
-
-    this.stopDragging()
-    this.panzoom.resumeDrag()
+    if (event.pointerId === this.joinPress?.pointerId) this.stopJoin()
   }
 
-  stopDragging() {
-    const board = this.boardElement?.nativeElement
-    const pointerId = this.joinPointerId
-
+  private stopJoin() {
+    this.joinPlacement?.abort()
+    this.joinPlacement = undefined
+    this.joinStroke?.from.classList.remove('union_point--joining')
     this.joinStroke = undefined
-    this.joinPointerId = undefined
+    this.releaseJoinPress()
+  }
 
-    if (
-      board &&
-      pointerId !== undefined &&
-      board.hasPointerCapture(pointerId)
-    ) {
-      board.releasePointerCapture(pointerId)
-    }
+  private releaseJoinPress() {
+    if (!this.joinPress) return
+    const board = this.boardElement?.nativeElement
+    const { pointerId } = this.joinPress
+    this.joinPress = undefined
+    if (board?.hasPointerCapture(pointerId)) board.releasePointerCapture(pointerId)
+    this.panzoom.resumeDrag()
   }
 
   private stopSelection() {
@@ -1275,8 +1333,7 @@ export class BoardComponent implements OnInit, AfterViewInit, OnDestroy {
     )
   }
 
-  private getJoinTarget(event: PointerEvent): BoardJoinTarget | undefined {
-    const elementAtPointer = this.getElementAtPointer(event)
+  private getJoinTarget(elementAtPointer: Element | undefined): BoardJoinTarget | undefined {
     const targetArea = elementAtPointer?.closest<HTMLElement>(
       '[data-board-join-node]'
     )

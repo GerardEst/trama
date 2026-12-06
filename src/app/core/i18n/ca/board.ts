@@ -4,7 +4,7 @@ export const board: Dictionary['board'] = {
   entryPoint: {
     label: 'Inici',
     move: 'Mou el punt d’inici',
-    connect: 'Arrossega fins a un node per començar-hi la història',
+    connect: 'Clica i tria el primer node o arrossega-hi el connector',
     disconnected: 'Connecta Inici a un node per jugar.',
   },
   groups: {
@@ -60,7 +60,7 @@ export const board: Dictionary['board'] = {
     },
   },
   joins: {
-    connect: 'Arrossega fins a un node per connectar-hi la història',
+    connect: 'Clica o arrossega per connectar a un node o crear-ne un',
     title: 'Opcions de la connexió',
     delete: 'Elimina la connexió',
   },
