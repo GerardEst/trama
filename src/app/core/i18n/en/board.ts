@@ -110,6 +110,7 @@ export const board = {
     addAnswer: 'Add answer',
     openingImage: 'Opening image',
     uploadingImage: 'Uploading image',
+    imageTooBig: 'This image is too big\nTry again with one of up to 25 MB.',
     imageUnreadable:
       'This image could not be opened\nTry again with a JPG, PNG, WebP or HEIC file.',
     imageError: 'Error uploading the image',

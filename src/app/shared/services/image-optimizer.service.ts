@@ -1,6 +1,9 @@
 import { Injectable } from '@angular/core'
 import { FRAME_RATIO, Framing, drawFramed, framedSize } from 'src/app/shared/utils/image-framing'
 
+/** The heaviest file an author can choose, 25 MB: the error message and the docs say so too. */
+export const MAX_IMAGE_BYTES = 25_000_000
+
 const MAX_WIDTH = 600
 const QUALITY = 0.8
 // Enough to zoom in without losing detail, and light enough to redraw while it is dragged.

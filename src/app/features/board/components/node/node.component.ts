@@ -20,7 +20,7 @@ import { PanzoomService } from 'src/app/features/board/services/panzoom.service'
 import { ActiveStoryService } from 'src/app/shared/services/active-story.service'
 import { BasicButtonComponent } from 'src/app/shared/components/ui/basic-button/basic-button.component'
 import { ImageComponent } from 'src/app/shared/components/ui/image/image.component'
-import { ImageOptimizerService } from 'src/app/shared/services/image-optimizer.service'
+import { ImageOptimizerService, MAX_IMAGE_BYTES } from 'src/app/shared/services/image-optimizer.service'
 import { Framing } from 'src/app/shared/utils/image-framing'
 import { ImageFramerComponent } from './image-framer/image-framer.component'
 import { FormFieldComponent } from 'src/app/shared/components/ui/form-field/form-field.component'
@@ -213,6 +213,7 @@ export class NodeComponent {
     this.chosenPicture.set(undefined)
     const storyId = this.activeStory.storyId()
     await this.whileLoading('board.node.openingImage', async (isCurrent) => {
+      if (imageFile.size > MAX_IMAGE_BYTES) return 'board.node.imageTooBig'
       const canvas = await this.imageOptimizer.open(imageFile)
       if (canvas && isCurrent()) this.chosenPicture.set({ storyId, canvas })
       return canvas ? undefined : 'board.node.imageUnreadable'

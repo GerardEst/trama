@@ -483,10 +483,10 @@ describe('NodeComponent', () => {
     let optimizer: ImageOptimizerService
     let upload: jasmine.Spy
 
-    const chosenFile = () => {
+    const chosenFile = (file = new File(['image'], 'image.png', { type: 'image/png' })) => {
       const input = document.createElement('input')
       input.type = 'file'
-      Object.defineProperty(input, 'files', { value: [new File(['image'], 'image.png', { type: 'image/png' })] })
+      Object.defineProperty(input, 'files', { value: [file] })
       return { target: input } as unknown as Event
     }
     const framer = () => (fixture.nativeElement as HTMLElement).querySelector('polo-image-framer')
@@ -549,6 +549,23 @@ describe('NodeComponent', () => {
       expect(component.loadingMessage()).toBeUndefined()
       await component.uploadFramedImage(framing)
       expect(component.loadingMessage()).toBe('Error uploading the image')
+    })
+
+    it('rejects a file over 25 MB without opening it', async () => {
+      const open = spyOn(optimizer, 'open').and.resolveTo(canvas)
+      const file = new File(['image'], 'image.png', { type: 'image/png' })
+      let size = 25_000_001
+      Object.defineProperty(file, 'size', { get: () => size })
+      await component.onAddImage(chosenFile(file))
+      fixture.detectChanges()
+      expect(open).not.toHaveBeenCalled()
+      expect(framer()).toBeNull()
+      expect(component.loading()).toBeFalse()
+      expect(fixture.nativeElement.textContent).toContain('This image is too big')
+
+      size = 25_000_000
+      await component.onAddImage(chosenFile(file))
+      expect(component.picture()).toBe(canvas)
     })
 
     it('frames only the latest file when an earlier one opens later', async () => {

@@ -113,6 +113,7 @@ export const board: Dictionary['board'] = {
     addAnswer: 'Añadir respuesta',
     openingImage: 'Abriendo la imagen',
     uploadingImage: 'Subiendo la imagen',
+    imageTooBig: 'Esta imagen pesa demasiado\nInténtalo con una de 25 MB como máximo.',
     imageUnreadable:
       'No se ha podido abrir esta imagen\nInténtalo con un archivo JPG, PNG, WebP o HEIC.',
     imageError: 'Error al subir la imagen',
