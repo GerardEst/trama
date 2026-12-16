@@ -78,7 +78,8 @@ Edge Functions (Deno): `create-subscription`, `update-subscription`,
 `seed.sql`. Deployed via the `deploy-edge` npm script.
 
 ### 2.5 Other
-- **`aws/resize-image/`** — standalone Lambda (Node) for image optimization.
+- **`aws/resize-image/`** — standalone Lambda (Node) for image optimization;
+  no longer used, the app optimizes images in the browser.
 - **`illaDesertaBackup.json`** (51 KB) — a serialized example/backup story tree
   committed to the repo root.
 

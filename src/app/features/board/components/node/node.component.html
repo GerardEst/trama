@@ -3,7 +3,7 @@
     #shortcutImageInput
     class="node__shortcutImageInput"
     type="file"
-    accept="image/*"
+    accept="image/*,.heic,.heif"
     [attr.aria-label]="'board.node.addImage' | t"
     hidden
     (change)="onAddImage($event)"
@@ -88,7 +88,13 @@
   <div class="node__events" [class.node__events--empty]="!events?.length">
     <polo-node-events [events]="events || []" [nodeId]="nodeId" [showAddButton]="false"></polo-node-events>
   </div>
-  @if (type !== 'distributor' && (image || loading() || loadingMessage())) {
+  @if (picture(); as picture) {
+    <polo-image-framer
+      [picture]="picture"
+      (framed)="uploadFramedImage($event)"
+      (cancelled)="cancelFraming()"
+    ></polo-image-framer>
+  } @else if (type !== 'distributor' && (image || loading() || loadingMessage())) {
     <polo-image
       (onRemoveImage)="removeNodeImage()"
       (loaded)="imageLoaded()"

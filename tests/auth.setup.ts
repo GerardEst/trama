@@ -12,7 +12,7 @@ setup('authenticate', async ({ page }) => {
 
   await page.waitForURL('/dashboard')
 
-  await expect(page.getByText('Trama')).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Trama', exact: true })).toBeVisible()
 
   // Answered once here, so the saved state does not show the analytics question to every test.
   await page.getByRole('button', { name: 'Decline' }).click()

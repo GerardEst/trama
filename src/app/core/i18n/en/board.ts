@@ -108,9 +108,17 @@ export const board = {
       'Saved as extra guidance for this input; not currently shown in the playground.',
     addRoute: 'Add route',
     addAnswer: 'Add answer',
-    optimizingImage: 'Optimizing image',
-    imageTooBig: 'The image is too big\nTry again with a smaller image.',
+    openingImage: 'Opening image',
+    uploadingImage: 'Uploading image',
+    imageUnreadable:
+      'This image could not be opened\nTry again with a JPG, PNG, WebP or HEIC file.',
     imageError: 'Error uploading the image',
+  },
+  imageFramer: {
+    move: 'Drag to move the image, or use the arrow keys',
+    zoom: 'Zoom',
+    rotate: 'Rotate',
+    use: 'Use image',
   },
   nodeOptions: {
     title: 'Node actions',

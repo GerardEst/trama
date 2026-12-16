@@ -1,0 +1,51 @@
+:host {
+  display: block;
+  border-bottom: 1px solid var(--polo-color-surface-muted);
+}
+.framer__frame {
+  display: block;
+  width: 100%;
+  padding: 0;
+  background: var(--polo-color-surface-muted);
+  border: 0;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.framer__frame--dragging {
+  cursor: grabbing;
+}
+.framer__frame:focus-visible {
+  outline: 2px solid var(--polo-color-focus);
+  outline-offset: -2px;
+}
+.framer__preview {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+}
+.framer__controls, .framer__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--polo-space-2);
+  padding: var(--polo-space-2) var(--polo-space-3) 0;
+}
+.framer__actions {
+  justify-content: flex-end;
+  padding-bottom: var(--polo-space-3);
+}
+.framer__zoom {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  align-items: center;
+  gap: var(--polo-space-2);
+  color: var(--polo-color-text-secondary);
+  font-size: 0.85rem;
+}
+.framer__zoom input {
+  min-width: 0;
+  flex: 1;
+  accent-color: var(--polo-color-action);
+}

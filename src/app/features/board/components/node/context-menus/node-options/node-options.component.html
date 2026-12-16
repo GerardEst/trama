@@ -30,7 +30,7 @@
         <input
           type="file"
           name="image"
-          accept="image/*"
+          accept="image/*,.heic,.heif"
           [attr.aria-label]="'board.nodeOptions.addImage' | t"
           (change)="onAddImage.emit($event)"
         />

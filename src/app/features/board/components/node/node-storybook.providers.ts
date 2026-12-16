@@ -70,7 +70,7 @@ export const nodeStoryProviders: Provider[] = [
       saveNodeEvents: () => undefined,
       saveAnswerEvents: () => undefined,
       saveAnswerRequirements: () => undefined,
-      uploadImageToNode: async () => ({ status: 'optimization-failed' }),
+      uploadImageToNode: async () => ({ status: 'upload-failed' }),
       removeImageFromNode: () => undefined,
     },
   },

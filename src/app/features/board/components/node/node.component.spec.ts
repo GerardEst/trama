@@ -7,6 +7,7 @@ import { BoardAnchorRegistryService } from '../../services/board-anchor-registry
 import { PanzoomService } from '../../services/panzoom.service'
 import { DatabaseService } from 'src/app/core/services/database.service'
 import { StoryEditorService } from '../../services/story-editor.service'
+import { ImageOptimizerService } from 'src/app/shared/services/image-optimizer.service'
 import { ContextHelpService } from 'src/app/shared/context-help/context-help.service'
 
 describe('NodeComponent', () => {
@@ -310,7 +311,7 @@ describe('NodeComponent', () => {
         expect(getComputedStyle(port, '::after').getPropertyValue('mask-image')).toContain('arrow-right.svg')
         expect(getComputedStyle(port, '::before').left).toBe('0px')
         expect(parseFloat(getComputedStyle(port, '::before').right)).toBeLessThan(0)
-        expect(port.title).toBe('Drag to a node to connect the story')
+        expect(port.title).toBe('Click or drag to connect to a node or create one')
       }
       const incomingEdge = node.getBoundingClientRect().left + parseFloat(getComputedStyle(node).borderLeftWidth) / 2
       for (const port of Array.from(host.querySelectorAll<HTMLElement>('.joiner'))) {
@@ -476,59 +477,93 @@ describe('NodeComponent', () => {
     }
   })
 
-  it('keeps upload loading and feedback scoped to the latest file selection', async () => {
-    const editor = TestBed.inject(StoryEditorService)
-    let finishFirst: (value: { status: 'optimization-failed' }) => void = () => undefined
-    let finishSecond: (value: { status: 'cancelled' }) => void = () => undefined
-    const upload = spyOn(editor, 'uploadImageToNode').and.returnValues(
-      new Promise(resolve => { finishFirst = resolve }),
-      new Promise(resolve => { finishSecond = resolve })
-    )
-    const input = document.createElement('input')
-    input.type = 'file'
-    const file = new File(['image'], 'image.png', { type: 'image/png' })
-    Object.defineProperty(input, 'files', { value: [file] })
-    const reset = spyOnProperty(input, 'value', 'set').and.callThrough()
-    const first = component.onAddImage({ target: input } as unknown as Event)
-    const second = component.onAddImage({ target: input } as unknown as Event)
-    expect(upload).toHaveBeenCalledTimes(2)
-    finishFirst({ status: 'optimization-failed' })
-    await first
-    expect(component.loading()).toBeTrue()
-    expect(component.loadingMessage()).toBe('Optimizing image')
-    expect(reset).not.toHaveBeenCalled()
-    finishSecond({ status: 'cancelled' })
-    await second
-    expect(component.loading()).toBeFalse()
-    expect(component.loadingMessage()).toBeUndefined()
-    expect(reset).toHaveBeenCalledOnceWith('')
-  })
+  describe('adding an image', () => {
+    const canvas = document.createElement('canvas')
+    const framing = { turns: 0, zoom: 1, x: 150, y: 75 }
+    let optimizer: ImageOptimizerService
+    let upload: jasmine.Spy
 
-  it('updates OnPush upload state and resets the selected input on optimization failure', async () => {
-    const editor = TestBed.inject(StoryEditorService)
-    const imageInput = document.createElement('input')
-    imageInput.type = 'file'
-    Object.defineProperty(imageInput, 'files', {
-      value: [new File(['image'], 'image.png', { type: 'image/png' })],
+    const chosenFile = () => {
+      const input = document.createElement('input')
+      input.type = 'file'
+      Object.defineProperty(input, 'files', { value: [new File(['image'], 'image.png', { type: 'image/png' })] })
+      return { target: input } as unknown as Event
+    }
+    const framer = () => (fixture.nativeElement as HTMLElement).querySelector('polo-image-framer')
+
+    beforeEach(() => {
+      optimizer = TestBed.inject(ImageOptimizerService)
+      upload = spyOn(TestBed.inject(StoryEditorService), 'uploadImageToNode').and.resolveTo({ status: 'cancelled' })
+      spyOn(console, 'error')
+      fixture.componentRef.setInput('nodeId', 'node_7')
     })
-    const valueSetter = spyOnProperty(imageInput, 'value', 'set').and.callThrough()
-    spyOn(editor, 'uploadImageToNode').and.resolveTo({ status: 'optimization-failed' })
 
-    const upload = component.onAddImage({ target: imageInput } as unknown as Event)
+    it('opens the file, lets the author frame it and uploads only the framed part', async () => {
+      const image = new Blob(['framed'], { type: 'image/webp' })
+      spyOn(optimizer, 'open').and.resolveTo(canvas)
+      const encode = spyOn(optimizer, 'encode').and.resolveTo(image)
+      const opening = component.onAddImage(chosenFile())
+      fixture.detectChanges()
+      expect(fixture.nativeElement.textContent).toContain('Opening image')
+      await opening
+      fixture.detectChanges()
+      expect(framer()).not.toBeNull()
+      expect(upload).not.toHaveBeenCalled()
 
-    expect(component.loading()).toBeTrue()
-    expect(component.loadingMessage()).toBe('Optimizing image')
-    fixture.detectChanges()
-    expect(fixture.nativeElement.textContent).toContain('Optimizing image')
+      const uploading = component.uploadFramedImage(framing)
+      fixture.detectChanges()
+      expect(framer()).toBeNull()
+      expect(fixture.nativeElement.textContent).toContain('Uploading image')
+      await uploading
+      expect(encode).toHaveBeenCalledOnceWith(canvas, framing)
+      expect(upload).toHaveBeenCalledOnceWith('node_7', image)
+      expect(component.loading()).toBeFalse()
+      expect(component.loadingMessage()).toBeUndefined()
+    })
 
-    await upload
-    fixture.detectChanges()
+    it('uploads nothing when the framing is cancelled', async () => {
+      spyOn(optimizer, 'open').and.resolveTo(canvas)
+      await component.onAddImage(chosenFile())
+      component.cancelFraming()
+      await component.uploadFramedImage(framing)
+      fixture.detectChanges()
+      expect(framer()).toBeNull()
+      expect(upload).not.toHaveBeenCalled()
+    })
 
-    expect(component.loading()).toBeFalse()
-    expect(component.loadingMessage()).toBe(
-      'The image is too big\nTry again with a smaller image.'
-    )
-    expect(fixture.nativeElement.textContent).toContain('The image is too big')
-    expect(valueSetter).toHaveBeenCalledWith('')
+    it('explains why an image could not be added', async () => {
+      const open = spyOn(optimizer, 'open').and.resolveTo(undefined)
+      await component.onAddImage(chosenFile())
+      fixture.detectChanges()
+      expect(component.loading()).toBeFalse()
+      expect(fixture.nativeElement.textContent).toContain('This image could not be opened')
+
+      open.and.rejectWith(new Error('Offline'))
+      await component.onAddImage(chosenFile())
+      expect(component.loadingMessage()).toBe('Error uploading the image')
+
+      open.and.resolveTo(canvas)
+      spyOn(optimizer, 'encode').and.resolveTo(new Blob(['framed']))
+      upload.and.resolveTo({ status: 'upload-failed' })
+      await component.onAddImage(chosenFile())
+      expect(component.loadingMessage()).toBeUndefined()
+      await component.uploadFramedImage(framing)
+      expect(component.loadingMessage()).toBe('Error uploading the image')
+    })
+
+    it('frames only the latest file when an earlier one opens later', async () => {
+      const latest = document.createElement('canvas')
+      let openFirst: (picture: HTMLCanvasElement) => void = () => undefined
+      spyOn(optimizer, 'open').and.returnValues(
+        new Promise(resolve => { openFirst = resolve }),
+        Promise.resolve(latest)
+      )
+      const first = component.onAddImage(chosenFile())
+      await component.onAddImage(chosenFile())
+      openFirst(canvas)
+      await first
+      expect(component.picture()).toBe(latest)
+      expect(component.loading()).toBeFalse()
+    })
   })
 })

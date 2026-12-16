@@ -111,10 +111,17 @@ export const board: Dictionary['board'] = {
       'Es desa com a guia addicional per a aquest camp; de moment no es mostra al mode de joc.',
     addRoute: 'Afegeix una ruta',
     addAnswer: 'Afegeix una resposta',
-    optimizingImage: 'Optimitzant la imatge',
-    imageTooBig:
-      'La imatge és massa gran\nTorna-ho a provar amb una imatge més petita.',
+    openingImage: 'Obrint la imatge',
+    uploadingImage: 'Pujant la imatge',
+    imageUnreadable:
+      'No s’ha pogut obrir aquesta imatge\nTorna-ho a provar amb un fitxer JPG, PNG, WebP o HEIC.',
     imageError: 'Error en pujar la imatge',
+  },
+  imageFramer: {
+    move: 'Arrossega per moure la imatge o fes servir les fletxes del teclat',
+    zoom: 'Amplia',
+    rotate: 'Gira',
+    use: 'Fes servir la imatge',
   },
   nodeOptions: {
     title: 'Accions del node',

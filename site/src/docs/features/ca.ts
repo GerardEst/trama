@@ -179,7 +179,8 @@ export const guide: readonly GuideGroup[] = [
           'Els nodes de contingut, de text lliure i finals poden mostrar una imatge a sobre del passatge. Els nodes distribuïdors no admeten imatges.',
         steps: [
           'Obre el menú d’un node de contingut, de text lliure o final i tria Afegeix una imatge.',
-          'Tria un fitxer d’imatge i espera que s’acabi de pujar.',
+          'Tria un fitxer d’imatge, per exemple JPG, PNG, WebP o HEIC.',
+          'Arrossega la imatge, amplia-la o gira-la fins que quedi bé dins del marc i tria Fes servir la imatge.',
           'Previsualitza la història: la imatge apareix a sobre del passatge del node.',
         ],
         example: {

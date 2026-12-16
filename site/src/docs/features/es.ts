@@ -179,7 +179,8 @@ export const guide: readonly GuideGroup[] = [
           'Los nodos de contenido, de texto libre y finales pueden mostrar una imagen encima del pasaje. Los nodos distribuidores no admiten imágenes.',
         steps: [
           'Abre el menú de un nodo de contenido, de texto libre o final y elige Añadir imagen.',
-          'Elige un archivo de imagen y espera a que termine de subirse.',
+          'Elige un archivo de imagen, por ejemplo JPG, PNG, WebP o HEIC.',
+          'Arrastra la imagen, acércala o gírala hasta que quede bien en el marco y elige Usar imagen.',
           'Previsualiza la historia: la imagen aparece encima del pasaje del nodo.',
         ],
         example: {

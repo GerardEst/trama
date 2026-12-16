@@ -76,7 +76,6 @@ export const legal: LegalCopy = {
             list: [
               'Supabase Pte. Ltd.: base de dades, autenticació, emmagatzematge d’imatges i enviament dels correus del compte. Les dades s’allotgen en servidors de la Unió Europea (París).',
               'Vercel Inc.: allotjament del lloc web i de l’aplicació.',
-              'Amazon Web Services: redimensionament de les imatges pujades, en servidors situats a Londres.',
               'PostHog Inc.: analítica del lloc web i de l’aplicació, sense galetes. Les dades s’allotgen en servidors de la Unió Europea (Frankfurt).',
             ],
           },
@@ -94,7 +93,7 @@ export const legal: LegalCopy = {
         id: 'transfers',
         title: 'Transferències internacionals',
         blocks: [
-          'Alguns d’aquests proveïdors tenen la seu o poden tractar dades fora de l’Espai Econòmic Europeu: Supabase (Singapur i els Estats Units), Vercel, Stripe, Google i PostHog (els Estats Units) i Amazon Web Services (el Regne Unit). Aquestes transferències s’emparen en les clàusules contractuals tipus aprovades per la Comissió Europea, en el Marc de Privacitat de Dades UE-EUA per a les entitats que s’hi han adherit i, en el cas del Regne Unit, en la decisió d’adequació de la Comissió Europea.',
+          'Alguns d’aquests proveïdors tenen la seu o poden tractar dades fora de l’Espai Econòmic Europeu: Supabase (Singapur i els Estats Units) i Vercel, Stripe, Google i PostHog (els Estats Units). Aquestes transferències s’emparen en les clàusules contractuals tipus aprovades per la Comissió Europea i en el Marc de Privacitat de Dades UE-EUA per a les entitats que s’hi han adherit.',
         ],
       },
       {

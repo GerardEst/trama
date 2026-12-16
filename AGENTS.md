@@ -16,7 +16,7 @@ Main technologies:
 - Astro (static, no UI framework) for the landing and docs pages in `site/`
 - Playwright for end-to-end tests
 - Karma and Jasmine for unit tests
-- A separate AWS Lambda under `aws/resize-image/`
+- A separate AWS Lambda under `aws/resize-image/`, no longer used: the app resizes images in the browser (`image-optimizer.service.ts`)
 
 ## Repository map
 
@@ -29,7 +29,7 @@ Main technologies:
 - `src/environments/`: Angular environment configuration
 - `tests/`: Playwright end-to-end tests
 - `supabase/functions/`: Deno edge functions
-- `aws/resize-image/`: standalone image-resizing Lambda
+- `aws/resize-image/`: standalone image-resizing Lambda, no longer called by the app
 
 Before changing story behavior, trace both authoring in `features/board/` and execution in `features/playground/`. They operate on the same tree model and can drift if only one side is updated.
 

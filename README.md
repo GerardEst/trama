@@ -33,7 +33,7 @@ src/app/
     statistics/    Aggregated play results / analytics
 site/                 Astro landing pages (/, /es, /ca)
 supabase/functions/   Deno edge functions (subscriptions, story API)
-aws/resize-image/     Standalone Lambda for image optimization
+aws/resize-image/     Standalone Lambda for image optimization (no longer used by the app)
 tests/                Playwright e2e specs
 ```
 

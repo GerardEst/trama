@@ -17,7 +17,8 @@
   display: block;
   flex: none;
   width: 100%;
-  max-height: 32rem;
+  /* A 4:3 image, the shape the editor frames, shows whole at the game's full width (50rem). */
+  max-height: 37.5rem;
   object-fit: cover;
 }
 

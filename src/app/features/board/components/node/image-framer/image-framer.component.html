@@ -1,0 +1,26 @@
+<button #frame type="button" class="framer__frame" [attr.aria-label]="'board.imageFramer.move' | t">
+  <canvas #preview class="framer__preview" width="768" height="576"></canvas>
+</button>
+<div class="framer__controls">
+  <label class="framer__zoom">
+    <span>{{ 'board.imageFramer.zoom' | t }}</span>
+    <input
+      #zoom
+      type="range"
+      min="1"
+      [max]="maxZoom"
+      step="any"
+      (input)="setZoom(zoom.valueAsNumber)"
+    />
+  </label>
+  <polo-basic-button
+    size="s"
+    icon="/assets/icons/rotate.svg"
+    [title]="'board.imageFramer.rotate' | t"
+    (click)="rotate()"
+  ></polo-basic-button>
+</div>
+<div class="framer__actions">
+  <polo-basic-button size="s" [text]="'common.cancel' | t" (click)="cancelled.emit()"></polo-basic-button>
+  <polo-basic-button size="s" type="primary" [text]="'board.imageFramer.use' | t" (click)="confirm()"></polo-basic-button>
+</div>

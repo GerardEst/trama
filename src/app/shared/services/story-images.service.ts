@@ -3,8 +3,6 @@ import { tree } from 'src/app/core/interfaces/interfaces'
 import { DatabaseService } from 'src/app/core/services/database.service'
 import { ActiveStoryService } from './active-story.service'
 
-const IMAGE_OPTIMIZER_URL = 'https://kpxqjqny2xn6tz5xnf2fqe2u4a0ryvky.lambda-url.eu-west-2.on.aws/'
-
 export interface UploadedStoryImage {
   status: 'uploaded'
   storyId: string
@@ -15,7 +13,7 @@ export interface UploadedStoryImage {
 }
 
 export type StoryImageUploadResult = UploadedStoryImage | {
-  status: 'cancelled' | 'unauthenticated' | 'optimization-failed' | 'upload-failed'
+  status: 'cancelled' | 'unauthenticated' | 'upload-failed'
 }
 
 interface UploadRequest {
@@ -53,7 +51,7 @@ export class StoryImagesService {
     private activeStory: ActiveStoryService
   ) {}
 
-  async uploadForNode(nodeId: string, file: File): Promise<StoryImageUploadResult> {
+  async uploadForNode(nodeId: string, image: Blob): Promise<StoryImageUploadResult> {
     const userId = this.database.user?.()?.id
     if (!userId) return { status: 'unauthenticated' }
     const storyId = this.activeStory.storyId()
@@ -68,12 +66,9 @@ export class StoryImagesService {
       const { data: { user }, error } = await this.database.supabase.auth.getUser()
       if (error || user?.id !== userId) return { status: 'unauthenticated' }
       if (!this.isCurrentUpload(request)) return { status: 'cancelled' }
-      const blob = await this.optimizeImage(file)
-      if (!this.isCurrentUpload(request)) return { status: 'cancelled' }
-      if (!blob) return { status: 'optimization-failed' }
       const path = `${userId}/${storyId}/${nodeId}-${crypto.randomUUID()}`
-      const { error: uploadError } = await this.database.supabase.storage.from('images').upload(path, blob, {
-        contentType: 'image/webp',
+      const { error: uploadError } = await this.database.supabase.storage.from('images').upload(path, image, {
+        contentType: image.type,
         upsert: false,
       })
       if (uploadError) {
@@ -202,19 +197,6 @@ export class StoryImagesService {
       return false
     }
     return true
-  }
-
-  private async optimizeImage(file: File): Promise<Blob | undefined> {
-    const formData = new FormData()
-    formData.append('image', file)
-    try {
-      const response = await fetch(IMAGE_OPTIMIZER_URL, { method: 'POST', body: formData })
-      if (!response.ok) return undefined
-      return await response.blob()
-    } catch (error: unknown) {
-      console.warn('Could not optimize a story image', error)
-      return undefined
-    }
   }
 
   private isCurrentUpload(request: UploadRequest): boolean {

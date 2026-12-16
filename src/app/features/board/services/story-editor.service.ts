@@ -385,8 +385,8 @@ export class StoryEditorService {
     )
   }
 
-  async uploadImageToNode(nodeId: string, file: File): Promise<StoryImageUploadResult> {
-    const result = await this.images.uploadForNode(nodeId, file)
+  async uploadImageToNode(nodeId: string, image: Blob): Promise<StoryImageUploadResult> {
+    const result = await this.images.uploadForNode(nodeId, image)
     if (result.status !== 'uploaded') return result
     if (!this.images.claimUpload(result)) return { status: 'cancelled' }
     this.addImageToNode(result.nodeId, result.path)

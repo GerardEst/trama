@@ -111,10 +111,17 @@ export const board: Dictionary['board'] = {
       'Se guarda como guía adicional para este campo; por ahora no se muestra en el modo de juego.',
     addRoute: 'Añadir ruta',
     addAnswer: 'Añadir respuesta',
-    optimizingImage: 'Optimizando la imagen',
-    imageTooBig:
-      'La imagen es demasiado grande\nInténtalo con una imagen más pequeña.',
+    openingImage: 'Abriendo la imagen',
+    uploadingImage: 'Subiendo la imagen',
+    imageUnreadable:
+      'No se ha podido abrir esta imagen\nInténtalo con un archivo JPG, PNG, WebP o HEIC.',
     imageError: 'Error al subir la imagen',
+  },
+  imageFramer: {
+    move: 'Arrastra para mover la imagen o usa las flechas del teclado',
+    zoom: 'Ampliar',
+    rotate: 'Girar',
+    use: 'Usar imagen',
   },
   nodeOptions: {
     title: 'Acciones del nodo',

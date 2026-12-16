@@ -2,13 +2,16 @@ import { expect, Page, test } from '@playwright/test'
 import { environment } from '../../src/environments/environment'
 import { consentAnswered } from '../consent-answered'
 
-// All Supabase and optimization requests are mocked; no real account is required.
+// All Supabase requests are mocked; no real account is required.
 test.use({ storageState: consentAnswered })
 
 const apiUrl = environment.apiUrl
 const authorId = '00000000-0000-4000-8000-000000000033'
 const storyId = '00000000-0000-4000-8000-000000000034'
 const image = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII=', 'base64')
+
+// What an iPhone takes: Chrome cannot open it by itself.
+const heicImage = Buffer.from('AAAAHGZ0eXBoZWljAAAAAG1pZjFoZWljbWlhZgAAAX1tZXRhAAAAAAAAACFoZGxyAAAAAAAAAABwaWN0AAAAAAAAAAAAAAAAAAAAACJpbG9jAAAAAERAAAEAAQAAAAABoQABAAAAAAAAAIUAAAAjaWluZgAAAAAAAQAAABVpbmZlAgAAAAABAABodmMxAAAAAA5waXRtAAAAAAABAAAA/WlwcnAAAADdaXBjbwAAAHZodmNDAQNwAAAAkAAAAAAAHvAA/P34+AAADwNgAAEAGEABDAH//wNwAAADAJAAAAMAAAMAHroCQGEAAQAqQgEBA3AAAAMAkAAAAwAAAwAeoCCBBZbq5Ka5uAhoMCAAAAMDIAAAAwAhYgABAAZEAcFzwIkAAAATY29scm5jbHgAAQANAAaAAAAAFGlzcGUAAAAAAAAAQAAAAEAAAAAoY2xhcAAAAEAAAAABAAAAIAAAAAEAAAAAAAAAAv///+AAAAACAAAAEHBpeGkAAAAAAwgICAAAABhpcG1hAAAAAAAAAAEAAQWBAgMFhAAAAI1tZGF0AAAAgSgBrwngOSMkv//6ZP//+RbuQ/jDkcF//kbVff5I5v/+83XURjWLKbUUn9Rn1fo85xViMcx1TQzHo5ZSM8UOMAKcZUQrIeVIwJBbKGjmwAHb4pnfya0pWsD287mtfDWciLacYdsuoiZO90wIrkQpMpR1j7QwupZ0awmEz3vA+FfkGA==', 'base64')
 
 type ImageTree = { entryPoint?: unknown; nodes: { id: string; image?: { path: string }; [key: string]: unknown }[] }
 
@@ -19,6 +22,7 @@ async function mockImagesBackend(page: Page, holdUpload = false) {
     { id: 'node_1', type: 'content', text: 'Illustrated node', top: 5000, left: 5340 },
   ] }
   const uploaded: string[] = []
+  const uploadedBodies: string[] = []
   const removed: string[] = []
   let releaseUpload: () => void = () => undefined
   const uploadGate = new Promise<void>(resolve => { releaseUpload = resolve })
@@ -34,9 +38,6 @@ async function mockImagesBackend(page: Page, holdUpload = false) {
     localStorage.setItem('polo-id', storyId)
   }, { apiUrl, user, storyId })
 
-  await page.route('https://*.lambda-url.eu-west-2.on.aws/**', route => route.fulfill({
-    status: 200, contentType: 'image/png', body: image,
-  }))
   await page.route(`${apiUrl}/**`, async route => {
     const request = route.request()
     const url = new URL(request.url())
@@ -57,6 +58,7 @@ async function mockImagesBackend(page: Page, holdUpload = false) {
     } else if (request.method() === 'POST' && url.pathname.startsWith('/storage/v1/object/images/')) {
       const path = url.pathname.replace('/storage/v1/object/images/', '')
       uploaded.push(path)
+      uploadedBodies.push(request.postDataBuffer()?.toString('latin1') ?? '')
       if (holdUpload) await uploadGate
       await route.fulfill({ json: { Key: `images/${path}`, Id: 'mock-image' } })
     } else if (request.method() === 'DELETE' && url.pathname === '/storage/v1/object/images') {
@@ -70,15 +72,72 @@ async function mockImagesBackend(page: Page, holdUpload = false) {
   })
   await page.setViewportSize({ width: 1600, height: 1000 })
 
-  return { uploaded, removed, tree: () => savedTree, releaseUpload: () => releaseUpload() }
+  return { uploaded, uploadedBodies, removed, tree: () => savedTree, releaseUpload: () => releaseUpload() }
 }
 
-async function selectImage(page: Page) {
+async function selectImage(page: Page, file = { name: 'illustration.png', mimeType: 'image/png', buffer: image }) {
   const node = page.locator('polo-node').filter({ has: page.locator('.node[data-board-join-node="node_1"]') })
-  await node.getByLabel('Add image', { exact: true }).setInputFiles({ name: 'illustration.png', mimeType: 'image/png', buffer: image })
+  await node.getByLabel('Add image', { exact: true }).setInputFiles(file)
+  await node.getByRole('button', { name: 'Use image', exact: true }).click()
 }
 
 test.describe('Story image lifecycle', () => {
+  test('an iPhone photo is converted in the browser and stored as WebP', async ({ page }) => {
+    const backend = await mockImagesBackend(page)
+    await page.goto('/board')
+    await selectImage(page, { name: 'IMG_0001.HEIC', mimeType: 'image/heic', buffer: heicImage })
+    const node = page.locator('.node[data-board-join-node="node_1"]')
+    await expect(node.getByRole('img', { name: 'Node illustration', exact: true })).toBeVisible()
+    await expect.poll(() => backend.tree().nodes[1].image?.path).toBe(backend.uploaded[0])
+    expect(backend.uploadedBodies[0]).toContain('Content-Type: image/webp')
+  })
+
+  test('framing a picture leaves the board and the node alone, and cancelling uploads nothing', async ({ page }) => {
+    const backend = await mockImagesBackend(page)
+    await page.goto('/board')
+    const node = page.locator('.node[data-board-join-node="node_1"]')
+    await page.getByLabel('Add image', { exact: true }).last().setInputFiles({ name: 'illustration.png', mimeType: 'image/png', buffer: image })
+    const frame = node.getByRole('button', { name: 'Drag to move the image, or use the arrow keys', exact: true })
+    await expect(frame).toBeFocused()
+    const position = await node.boundingBox()
+    const box = (await frame.boundingBox())!
+    await page.mouse.move(box.x + 200, box.y + 100)
+    await page.mouse.wheel(0, -300)
+    await expect.poll(() => node.getByRole('slider', { name: 'Zoom', exact: true }).inputValue().then(Number)).toBeGreaterThan(1.5)
+    await page.mouse.down()
+    await page.mouse.move(box.x + 100, box.y + 50, { steps: 5 })
+    await page.mouse.up()
+    await page.keyboard.press('Delete')
+    expect(await node.boundingBox()).toEqual(position)
+    await node.getByRole('button', { name: 'Cancel', exact: true }).click()
+    await expect(frame).toHaveCount(0)
+    expect(backend.uploaded).toEqual([])
+    expect(backend.tree().nodes).toHaveLength(2)
+  })
+
+  test('a picture being framed does not follow the author to a node with the same id in another story', async ({ page }) => {
+    const backend = await mockImagesBackend(page)
+    const current = { id: storyId, author: authorId, name: 'Image story', tree: backend.tree(), modified: '2026-01-01T00:00:00Z' }
+    const other = { ...current, id: '00000000-0000-4000-8000-000000000035', name: 'Other story', tree: {
+      ...current.tree, nodes: current.tree.nodes.map(node => ({ ...node, text: `Other ${node.id}` })),
+    } }
+    await page.route(`${apiUrl}/rest/v1/stories?**`, async route => {
+      if (route.request().method() !== 'GET') return route.fallback()
+      const id = new URL(route.request().url()).searchParams.get('id')
+      await route.fulfill({ json: [current, other].filter(story => !id || id === `eq.${story.id}`) })
+    })
+    await page.goto('/board')
+    const node = page.locator('.node[data-board-join-node="node_1"]')
+    await page.getByLabel('Add image', { exact: true }).last().setInputFiles({ name: 'illustration.png', mimeType: 'image/png', buffer: image })
+    const useImage = page.getByRole('button', { name: 'Use image', exact: true })
+    await expect(useImage).toBeVisible()
+    await page.getByRole('button', { name: 'Switch project', exact: true }).click()
+    await page.getByRole('link', { name: 'Other story', exact: true }).click()
+    await expect(node).toContainText('Other node_1')
+    await expect(useImage).toHaveCount(0)
+    expect(backend.uploaded).toEqual([])
+  })
+
   test('upload, removal, undo and redo preserve the file until the saved deletion leaves history', async ({ page }) => {
     const backend = await mockImagesBackend(page)
     await page.goto('/board')

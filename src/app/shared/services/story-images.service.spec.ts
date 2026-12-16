@@ -13,7 +13,7 @@ function deferred<T>() {
   return { promise, resolve }
 }
 
-const optimizedResponse = () => new Response(new Blob(['optimized'], { type: 'image/webp' }))
+const signedIn = () => ({ data: { user: { id: 'author' } }, error: null })
 const storageSuccess = () => ({ data: { path: 'uploaded' }, error: null })
 
 describe('StoryImagesService', () => {
@@ -25,12 +25,11 @@ describe('StoryImagesService', () => {
   let getUser: jasmine.Spy
   let upload: jasmine.Spy
   let remove: jasmine.Spy
-  let fetchImage: jasmine.Spy
-  let file: File
+  let file: Blob
 
   beforeEach(() => {
     user = signal<appUser | null>({ id: 'author' } as appUser)
-    getUser = jasmine.createSpy('getUser').and.resolveTo({ data: { user: { id: 'author' } }, error: null })
+    getUser = jasmine.createSpy('getUser').and.resolveTo(signedIn())
     upload = jasmine.createSpy('upload').and.resolveTo(storageSuccess())
     remove = jasmine.createSpy('remove').and.resolveTo({ error: null })
     TestBed.configureTestingModule({ providers: [{
@@ -50,26 +49,28 @@ describe('StoryImagesService', () => {
       { id: 'node_1', type: 'content', text: 'Original', top: 0, left: 300, image: { path: 'old-image' } },
     ] })
     mutations.beginHistorySession()
-    fetchImage = spyOn(window, 'fetch').and.callFake(async () => optimizedResponse())
-    file = new File(['original'], 'original.png', { type: 'image/png' })
+    file = new Blob(['framed'], { type: 'image/webp' })
     spyOn(console, 'error')
     spyOn(console, 'warn')
   })
 
   afterEach(() => sessionStorage.removeItem('polo-pending-tree:author:story-1'))
 
-  it('optimizes and uploads to a unique owner/story/node path without mutating JSON', async () => {
+  it('uploads to a unique owner/story/node path without mutating JSON', async () => {
     const before = story.entireTree()
     const result = await images.uploadForNode('node_1', file)
     expect(result.status).toBe('uploaded')
     expect(story.entireTree()).toBe(before)
     expect(getUser).toHaveBeenCalledTimes(1)
-    expect(fetchImage.calls.mostRecent().args[1].method).toBe('POST')
-    expect((fetchImage.calls.mostRecent().args[1].body as FormData).get('image')).toEqual(file)
     expect(upload.calls.mostRecent().args[0]).toMatch(/^author\/story-1\/node_1-[\da-f-]+$/)
-    expect(await (upload.calls.mostRecent().args[1] as Blob).text()).toBe('optimized')
+    expect(upload.calls.mostRecent().args[1]).toBe(file)
     expect(upload.calls.mostRecent().args[2]).toEqual({ contentType: 'image/webp', upsert: false })
     if (result.status === 'uploaded') expect(images.claimUpload(result)).toBeTrue()
+  })
+
+  it('stores the image with its own format', async () => {
+    await images.uploadForNode('node_1', new Blob(['framed'], { type: 'image/jpeg' }))
+    expect(upload.calls.mostRecent().args[2]).toEqual({ contentType: 'image/jpeg', upsert: false })
   })
 
   it('lets StoryEditor attach the path and preserves the previous image for undo', async () => {
@@ -84,14 +85,14 @@ describe('StoryImagesService', () => {
     expect(story.entireTree().nodes[1].image?.path).toBe(result.path)
   })
 
-  it('allows unrelated JSON edits during optimization instead of rejecting every tree clone', async () => {
-    const optimized = deferred<Response>()
-    fetchImage.and.returnValue(optimized.promise)
+  it('allows unrelated JSON edits during an upload instead of rejecting every tree clone', async () => {
+    const session = deferred<ReturnType<typeof signedIn>>()
+    getUser.and.returnValue(session.promise)
     const finished = editor.uploadImageToNode('node_1', file)
     await Promise.resolve()
-    expect(fetchImage).toHaveBeenCalled()
+    expect(getUser).toHaveBeenCalled()
     editor.updateNodeText('node_1', 'Edited during upload')
-    optimized.resolve(optimizedResponse())
+    session.resolve(signedIn())
     const result = await finished
     expect(result.status).toBe('uploaded')
     expect(story.entireTree().nodes[1].text).toBe('Edited during upload')
@@ -99,39 +100,39 @@ describe('StoryImagesService', () => {
   })
 
   it('does not upload or attach to a deleted node, even if its ID is reused', async () => {
-    const optimized = deferred<Response>()
-    fetchImage.and.returnValue(optimized.promise)
+    const session = deferred<ReturnType<typeof signedIn>>()
+    getUser.and.returnValue(session.promise)
     const finished = editor.uploadImageToNode('node_1', file)
     await Promise.resolve()
     editor.removeNode('node_1')
     editor.createNode({ id: 'node_1', type: 'content', text: 'Replacement', top: 0, left: 0 })
-    optimized.resolve(optimizedResponse())
+    session.resolve(signedIn())
     expect((await finished).status).toBe('cancelled')
     expect(upload).not.toHaveBeenCalled()
     expect(story.entireTree().nodes[1].image).toBeUndefined()
   })
 
-  it('cancels optimization when the editor session ends', async () => {
-    const optimized = deferred<Response>()
-    fetchImage.and.returnValue(optimized.promise)
+  it('cancels an upload when the editor session ends', async () => {
+    const session = deferred<ReturnType<typeof signedIn>>()
+    getUser.and.returnValue(session.promise)
     const finished = editor.uploadImageToNode('node_1', file)
     await Promise.resolve()
     mutations.endHistorySession()
-    optimized.resolve(optimizedResponse())
+    session.resolve(signedIn())
     expect((await finished).status).toBe('cancelled')
     expect(upload).not.toHaveBeenCalled()
     expect(story.entireTree().nodes[1].image?.path).toBe('old-image')
   })
 
-  it('preserves a same-story upload and history while optimization is in flight', async () => {
+  it('preserves a same-story upload and history while an upload is starting', async () => {
     editor.updateNodeText('node_0', 'An earlier edit')
-    const optimized = deferred<Response>()
-    fetchImage.and.returnValue(optimized.promise)
+    const session = deferred<ReturnType<typeof signedIn>>()
+    getUser.and.returnValue(session.promise)
     const finished = editor.uploadImageToNode('node_1', file)
     await Promise.resolve()
     mutations.loadStory('story-1', 'Reloaded', story.entireTree())
     expect(story.canUndo()).toBeTrue()
-    optimized.resolve(optimizedResponse())
+    session.resolve(signedIn())
     const result = await finished
     expect(result.status).toBe('uploaded')
     expect(upload).toHaveBeenCalledTimes(1)
@@ -208,14 +209,12 @@ describe('StoryImagesService', () => {
     for (const id of ['missing', 'node_2', 'node_3']) {
       expect((await editor.uploadImageToNode(id, file)).status).toBe('cancelled')
     }
-    expect(fetchImage).not.toHaveBeenCalled()
     expect(upload).not.toHaveBeenCalled()
   })
 
-  it('does not optimize when server authentication belongs to another account', async () => {
+  it('does not upload when server authentication belongs to another account', async () => {
     getUser.and.resolveTo({ data: { user: { id: 'other-author' } }, error: null })
     expect((await editor.uploadImageToNode('node_1', file)).status).toBe('unauthenticated')
-    expect(fetchImage).not.toHaveBeenCalled()
     expect(upload).not.toHaveBeenCalled()
   })
 
@@ -234,16 +233,6 @@ describe('StoryImagesService', () => {
     user.set({ id: 'author' } as appUser)
     images.cleanup()
     expect(remove).toHaveBeenCalledWith([path])
-  })
-
-  it('reports optimization errors without uploading or changing JSON', async () => {
-    const before = story.entireTree()
-    fetchImage.and.resolveTo(new Response(null, { status: 413 }))
-    expect((await editor.uploadImageToNode('node_1', file)).status).toBe('optimization-failed')
-    fetchImage.and.rejectWith(new Error('Offline'))
-    expect((await editor.uploadImageToNode('node_1', file)).status).toBe('optimization-failed')
-    expect(upload).not.toHaveBeenCalled()
-    expect(story.entireTree()).toBe(before)
   })
 
   it('reports upload errors without changing JSON', async () => {

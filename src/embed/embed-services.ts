@@ -64,7 +64,7 @@ export class EmbedStoryImagesService {
   retireImage() {}
   cleanup() {}
   async uploadForNode() {
-    return { status: 'optimization-failed' as const }
+    return { status: 'upload-failed' as const }
   }
 }
 

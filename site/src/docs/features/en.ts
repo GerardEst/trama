@@ -177,7 +177,8 @@ export const guide: readonly GuideGroup[] = [
           'Content, text-input and end nodes can display an image above the passage. Distributor nodes do not support images.',
         steps: [
           'Open the menu on a content, text-input or end node and choose Add image.',
-          'Choose an image file and wait for the upload to finish.',
+          'Choose an image file, such as a JPG, PNG, WebP or HEIC.',
+          'Drag the image, zoom or rotate it until it looks right in the frame, then choose Use image.',
           'Preview the story: the image appears above the node’s passage.',
         ],
         example: {

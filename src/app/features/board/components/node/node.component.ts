@@ -8,6 +8,7 @@ import {
   ViewChild,
   ViewChildren,
   QueryList,
+  computed,
   signal,
 } from '@angular/core'
 import { CommonModule } from '@angular/common'
@@ -19,6 +20,9 @@ import { PanzoomService } from 'src/app/features/board/services/panzoom.service'
 import { ActiveStoryService } from 'src/app/shared/services/active-story.service'
 import { BasicButtonComponent } from 'src/app/shared/components/ui/basic-button/basic-button.component'
 import { ImageComponent } from 'src/app/shared/components/ui/image/image.component'
+import { ImageOptimizerService } from 'src/app/shared/services/image-optimizer.service'
+import { Framing } from 'src/app/shared/utils/image-framing'
+import { ImageFramerComponent } from './image-framer/image-framer.component'
 import { FormFieldComponent } from 'src/app/shared/components/ui/form-field/form-field.component'
 import {
   link,
@@ -47,6 +51,7 @@ import { RichTextFieldComponent } from '../rich-text/rich-text-field.component'
 import { EditableNameComponent } from 'src/app/shared/components/ui/editable-name/editable-name.component'
 import { TranslatePipe } from 'src/app/core/i18n/translate.pipe'
 import { I18nService } from 'src/app/core/i18n/i18n.service'
+import { TranslationKey } from 'src/app/core/i18n/i18n.types'
 import { SortableListDirective, SortableMove } from 'src/app/shared/directives/sortable-list.directive'
 import { ContextHelpComponent } from 'src/app/shared/context-help/context-help.component'
 import { NODE_CONTEXT_HELP_TOPICS } from 'src/app/shared/context-help/context-help.topics'
@@ -61,6 +66,7 @@ import { NODE_CONTEXT_HELP_TOPICS } from 'src/app/shared/context-help/context-he
     FormsModule,
     BasicButtonComponent,
     ImageComponent,
+    ImageFramerComponent,
     FormFieldComponent,
     NodeOptionsComponent,
     NodeEventsComponent,
@@ -125,9 +131,18 @@ export class NodeComponent {
   @Input() userTextOptions?: node_userTextOptions
 
   openedShareOptions: boolean = false
-  private imageUploadSequence = 0
+  private imageStepSequence = 0
   readonly loading = signal(false)
   readonly loadingMessage = signal<string | undefined>(undefined)
+  private readonly chosenPicture = signal<{ storyId: string; canvas: HTMLCanvasElement } | undefined>(undefined)
+  /**
+   * The chosen picture, while the author frames it. Only in its own story: stories share node ids,
+   * so this component can go on to show a node of another one.
+   */
+  readonly picture = computed(() => {
+    const chosen = this.chosenPicture()
+    return chosen?.storyId === this.activeStory.storyId() ? chosen.canvas : undefined
+  })
   // The menu and the event editor share one anchored popover.
   nodePanel: 'menu' | 'event' = 'menu'
   readonly answerOrderAnnouncement = signal('')
@@ -151,7 +166,8 @@ export class NodeComponent {
     public activeStory: ActiveStoryService,
     private storyEditor: StoryEditorService,
     private anchorRegistry: BoardAnchorRegistryService,
-    private i18n: I18nService
+    private i18n: I18nService,
+    private imageOptimizer: ImageOptimizerService
   ) {}
 
   typeName() {
@@ -191,26 +207,53 @@ export class NodeComponent {
     const imageInput = event.target as HTMLInputElement
     const imageFile = imageInput.files?.[0]
     if (!imageFile) return
+    // Choosing the same file again, after cancelling, must count as a change.
+    imageInput.value = ''
 
-    const request = ++this.imageUploadSequence
+    this.chosenPicture.set(undefined)
+    const storyId = this.activeStory.storyId()
+    await this.whileLoading('board.node.openingImage', async (isCurrent) => {
+      const canvas = await this.imageOptimizer.open(imageFile)
+      if (canvas && isCurrent()) this.chosenPicture.set({ storyId, canvas })
+      return canvas ? undefined : 'board.node.imageUnreadable'
+    })
+  }
+
+  async uploadFramedImage(framing: Framing) {
+    const picture = this.picture()
+    if (!picture) return
+    this.chosenPicture.set(undefined)
+    await this.whileLoading('board.node.uploadingImage', async () => {
+      const image = await this.imageOptimizer.encode(picture, framing)
+      if (!image) return 'board.node.imageError'
+      const { status } = await this.storyEditor.uploadImageToNode(this.nodeId, image)
+      return status === 'upload-failed' ? 'board.node.imageError' : undefined
+    })
+  }
+
+  cancelFraming() {
+    this.chosenPicture.set(undefined)
+  }
+
+  /** Shows a message while an image step runs, then its error, unless a later step took over. */
+  private async whileLoading(
+    message: TranslationKey,
+    step: (isCurrent: () => boolean) => Promise<TranslationKey | undefined>
+  ) {
+    const request = ++this.imageStepSequence
+    const isCurrent = () => request === this.imageStepSequence
     this.loading.set(true)
-    this.loadingMessage.set(this.i18n.t('board.node.optimizingImage'))
-
+    this.loadingMessage.set(this.i18n.t(message))
+    let error: TranslationKey | undefined
     try {
-      const result = await this.storyEditor.uploadImageToNode(this.nodeId, imageFile)
-      if (request !== this.imageUploadSequence) return
-      this.loadingMessage.set(result.status === 'optimization-failed'
-        ? this.i18n.t('board.node.imageTooBig')
-        : result.status === 'upload-failed' ? this.i18n.t('board.node.imageError') : undefined)
-    } catch (error: unknown) {
-      console.error('Could not add a node image', error)
-      if (request === this.imageUploadSequence) this.loadingMessage.set(this.i18n.t('board.node.imageError'))
-    } finally {
-      if (request === this.imageUploadSequence) {
-        this.loading.set(false)
-        imageInput.value = ''
-      }
+      error = await step(isCurrent)
+    } catch (cause: unknown) {
+      console.error('Could not add a node image', cause)
+      error = 'board.node.imageError'
     }
+    if (!isCurrent()) return
+    this.loading.set(false)
+    this.loadingMessage.set(error && this.i18n.t(error))
   }
 
   /** An image arrives after its node is drawn and pushes the answers down: their connections follow. */
