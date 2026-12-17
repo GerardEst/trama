@@ -167,6 +167,186 @@ export const dashboard: Dictionary['dashboard'] = {
     helpKeys: '?',
     guide: 'Guia completa',
   },
+  boardGuide: {
+    title: 'Guia d’iniciació',
+    advancedTitle: 'Guia avançada',
+    close: 'Tanca la guia',
+    docs: 'Mira-ho a la documentació',
+    progress: '{done} de {total} fets',
+    finished: 'Fet',
+    proTip: 'Pro tip:',
+    basicsDone: 'Ja ho tens! La teva història ja es pot jugar.',
+    advancedDone: 'Això és tot. Per a la resta, tens la documentació.',
+    toAdvanced: 'Passa a la guia avançada',
+    toBasics: 'Guia d’iniciació',
+    allDocs: 'Documentació',
+    steps: {
+      start: {
+        title: 'Uneix Inici a un node',
+        body: 'Inici marca el punt inicial de la història. Per començar, arrossega la seva fletxa i deixa-la anar al tauler perquè s’uneixi a un node nou.',
+        video: 'Al tauler, la fletxa d’Inici s’arrossega fins a un espai buit i hi apareix un node connectat',
+      },
+      text: {
+        title: 'Afegeix text',
+        body: 'Un node és una escena de la història. Clica a dins i escriu. Això és el que llegirà el jugador quan arribi a aquest node.',
+        tip: 'Obre el mode concentració ({icon}) per centrar-te a escriure i tenir text enriquit.',
+        video: 'Dins d’un node s’escriu el passatge de l’escena',
+      },
+      answers: {
+        title: 'Afegeix respostes',
+        body: 'Les respostes són les decisions que podrà triar el jugador. Clica «Afegeix una resposta» al node i escriu què pot fer.',
+        video: 'En un node s’afegeix una resposta i s’escriu',
+      },
+      join: {
+        title: 'Uneix una resposta al node següent',
+        body: 'Cada resposta porta a una altra escena. Arrossega la fletxa de la resposta i deixa-la anar al tauler per crear un altre node unit.',
+        tip: 'Uneix una resposta a diferents nodes perquè el jugador vagi a un d’ells aleatòriament!',
+        video: 'La fletxa d’una resposta s’arrossega fins a un espai buit i hi apareix el node següent, connectat',
+      },
+      preview: {
+        title: 'Previsualitza',
+        body: 'Clica «Previsualitza», aquí dalt, i juga la teva història tal com la veurà el jugador. Pots editar text des de la previsualització.',
+        video: 'La previsualització s’obre al costat del tauler i es tria una de les respostes',
+      },
+      share: {
+        title: 'Comparteix',
+        body: 'Clica «Comparteix», aquí dalt, i copia l’enllaç. Qui el tingui podrà jugar sense registrar-se.',
+        video: 'S’obre la finestra de compartir i es copia l’enllaç de la història',
+      },
+      nodeTypes: {
+        title: 'Coneix els tipus de node',
+        body: 'Cada tipus fa una cosa diferent. Crea’ls amb els botons d’aquí baix o amb clic dret al tauler:',
+        video: 'Es crea un node distribuïdor amb els botons de baix i un node final amb clic dret al tauler',
+      },
+      events: {
+        title: 'Recorda amb esdeveniments',
+        body: 'Els esdeveniments fan que la història recordi què ha fet el jugador: sumen una moneda, li donen una clau, desen un nom, etc. Obre les opcions ({icon}) d’una resposta i tria «Afegeix un esdeveniment».',
+        tip: 'Els nodes també poden tenir esdeveniments: s’activen quan el jugador arriba al node.',
+        video: 'S’obren les opcions d’una resposta i s’hi afegeix un esdeveniment que dona una moneda',
+      },
+      requirements: {
+        title: 'Demana requisits',
+        body: 'Un requisit limita qui pot triar una resposta, com una porta que només s’obre amb la clau. Obre les opcions ({icon}) de la resposta i tria «Afegeix un requisit».',
+        tip: 'A «Visualització», a les mateixes opcions, decideixes si la resposta s’amaga o es mostra bloquejada.',
+        video: 'S’obren les opcions d’una resposta i s’hi afegeix un requisit de tres monedes',
+      },
+      toAnswers: {
+        title: 'Enllaça amb les respostes',
+        body: 'Un node amb respostes té dues entrades. La de dalt en mostra el text; la de les respostes se’l salta. Uneix una fletxa a la segona per tornar a les opcions sense repetir l’escena.',
+        video: 'La fletxa d’una resposta s’arrossega fins a l’entrada de les respostes d’un node anterior',
+      },
+      merge: {
+        title: 'Ajunta camins en un node',
+        body: 'Diverses respostes poden portar a la mateixa escena. Arrossega les seves fletxes fins a un mateix node i la història seguirà des d’allà, sense escriure-la dues vegades.',
+        video: 'Les fletxes de dues respostes s’uneixen al mateix node',
+      },
+    },
+    tour: {
+      start: 'Fes-ho pas a pas',
+      close: 'Surt del pas a pas',
+      progress: '{current} de {total}',
+      back: 'Enrere',
+      next: 'Següent',
+      finish: 'Entesos',
+      needsAnswer: 'Per veure-ho pas a pas, afegeix abans una resposta a un node.',
+      nodeTypes: {
+        content: {
+          title: 'Selecció',
+          text: 'El que ja coneixes: un text amb respostes per triar. És el que més faràs servir.',
+        },
+        text: {
+          title: 'Text lliure',
+          text: 'El jugador escriu la seva pròpia resposta, com el seu nom.\nEl que escrigui es desa en una propietat, i pots mostrar-ho més endavant en qualsevol text.',
+        },
+        distributor: {
+          title: 'Distribuïdor',
+          text: 'El jugador no el veu. L’envia per una ruta o una altra segons el que hagi fet abans: si té la clau, al tresor.\nMira les rutes en ordre i agafa la primera que es compleix. Si no se’n compleix cap, segueix per «En cas contrari».',
+        },
+        end: {
+          title: 'Final',
+          text: 'Tanca la història. Pots afegir-hi enllaços, i la història pot tenir tants finals com vulguis.\nPer crear un node, clica un d’aquests botons, o fes clic dret al tauler i apareixerà just allà.',
+        },
+      },
+      events: {
+        options: {
+          title: 'Les opcions de la resposta',
+          text: 'Farem que aquesta resposta canviï alguna cosa del jugador.\nTot el que pot fer una resposta, a més de portar a un altre node, és en aquest botó.',
+        },
+        add: {
+          title: 'Afegeix un esdeveniment',
+          text: 'L’esdeveniment passarà quan el jugador triï aquesta resposta. Si no la tria, no passarà res.',
+        },
+        type: {
+          title: 'Primer, què vols recordar',
+          text: '**Estadística:** un nombre que puja i baixa, com les monedes o la vida.\n**Condició:** una cosa que es té o no es té, com una clau.\n**Propietat:** un text, com un nom.\nTria’n una. Si dubtes, comença per Estadística.',
+        },
+        which: {
+          title: 'Posa-li un nom',
+          text: 'Clica aquí, escriu un nom, com «monedes», i crea’l.\nNomés es crea un cop: després el trobaràs en aquesta llista per fer-lo servir a qualsevol node o resposta.',
+        },
+        amount: {
+          title: 'Quant canvia',
+          text: 'Amb un 1, el jugador guanya una moneda. Amb un nombre negatiu la perd: -1 n’hi treu una.\nTotes les estadístiques comencen a 0.',
+        },
+        state: {
+          title: 'Donar-la o treure-la',
+          text: 'Activat, el jugador passa a tenir-la: rep la clau.\nDesactivat, deixa de tenir-la: l’ha gastada o l’ha perduda.',
+        },
+        property: {
+          title: 'Quin text es desa',
+          text: 'Escriu el que la història ha de recordar, com «Morgan». Substitueix el que hi hagués abans.\nPer mostrar-ho en un text, insereix-ho com a variable des del mode concentració.',
+        },
+        save: {
+          title: 'Desa’l',
+          text: 'Amb el nom i el valor posats, desa’l amb aquest botó o amb «Entesos». L’esdeveniment quedarà com una etiqueta: clica-la per canviar-lo.',
+        },
+      },
+      requirements: {
+        options: {
+          title: 'Les opcions de la resposta',
+          text: 'Un requisit es posa a la resposta que no tothom podrà triar. També és en aquest botó.',
+        },
+        add: {
+          title: 'Afegeix un requisit',
+          text: 'El jugador l’haurà de complir per poder triar aquesta resposta. En pots posar més d’un: els haurà de complir tots.',
+        },
+        type: {
+          title: 'Què s’ha de complir',
+          text: '**Mínim d’estadística:** arribar a un nombre, com tenir 3 monedes.\n**Condició:** tenir una cosa, com una clau, o no tenir-la.',
+        },
+        which: {
+          title: 'Què es comprova',
+          text: 'Clica aquí i tria el mateix que dona un dels teus esdeveniments.',
+        },
+        amount: {
+          title: 'Quant cal',
+          text: 'Amb un 3, la resposta estarà disponible a partir de 3 monedes.\nComprovar-ho no les gasta. Per cobrar-les, afegeix a aquesta mateixa resposta un esdeveniment amb -3.',
+        },
+        state: {
+          title: 'Tenir-ho o no tenir-ho',
+          text: 'Activat, cal tenir-ho: la porta només s’obre amb la clau.\nDesactivat, cal no tenir-ho: va bé per al que només pot passar un cop.',
+        },
+        save: {
+          title: 'Desa’l',
+          text: 'Desa’l amb aquest botó o amb «Entesos». El requisit quedarà com una etiqueta a la resposta.\nNormalment, qui no el compleixi no veurà la resposta. Per ensenyar-la bloquejada, entra a «Visualització», a les mateixes opcions.',
+        },
+      },
+      merge: {
+        origin: {
+          title: 'Un camí ja fet',
+          text: 'Aquesta resposta ja està unida a un node. Altres respostes poden portar al mateix lloc.',
+        },
+        target: {
+          title: 'On es troben',
+          text: 'Aquest és aquell node. Pot rebre totes les fletxes que vulguis: el jugador veurà la mateixa escena, vingui d’on vingui.',
+        },
+        drag: {
+          title: 'Ara, ajunta-hi un altre camí',
+          text: 'Arrossega la fletxa d’aquesta altra resposta i deixa-la anar sobre el node marcat.\nSi després necessites saber per on ha vingut el jugador, posa un esdeveniment a cada resposta.',
+        },
+      },
+    },
+  },
   project: {
     toggle: 'Projecte',
     panel: 'Panell del projecte',

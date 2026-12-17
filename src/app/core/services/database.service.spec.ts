@@ -290,6 +290,19 @@ describe('DatabaseService story saves', () => {
     expect(await database.getStoriesOverview('author-1', new Date())).toBeNull()
   })
 
+  it('asks only whether some story of the author has a fourth node', async () => {
+    fetchRequest.and.resolveTo(new Response('[{"id":"story-1"}]', { status: 200 }))
+    expect(await database.hasDevelopedStory()).toBeTrue()
+    const params = new URL(String(fetchRequest.calls.mostRecent().args[0])).searchParams
+    expect(params.get('profile_id')).toBe('eq.author-1')
+    expect(params.get('select')).toBe('id')
+    expect(params.get('tree->nodes->3')).toBe('not.is.null')
+    fetchRequest.and.resolveTo(new Response('[]', { status: 200 }))
+    expect(await database.hasDevelopedStory()).toBeFalse()
+    fetchRequest.and.resolveTo(new Response('{"code":"42501"}', { status: 403 }))
+    expect(await database.hasDevelopedStory()).toBeUndefined()
+  })
+
   it('creates a blank story for the author and says which one', async () => {
     database.user.set({ id: 'author-1' } as never)
     fetchRequest.and.resolveTo(new Response(JSON.stringify([{ id: 'story-9', name: 'My new tree', tree: {} }]), { status: 201 }))

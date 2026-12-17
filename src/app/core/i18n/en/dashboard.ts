@@ -164,6 +164,186 @@ export const dashboard = {
     helpKeys: '?',
     guide: 'Full guide',
   },
+  boardGuide: {
+    title: 'Getting started',
+    advancedTitle: 'Advanced guide',
+    close: 'Close the guide',
+    docs: 'Read more in the docs',
+    progress: '{done} of {total} done',
+    finished: 'Done',
+    proTip: 'Pro tip:',
+    basicsDone: 'That’s it! People can play your story now.',
+    advancedDone: 'That’s all. The docs cover everything else.',
+    toAdvanced: 'Go to the advanced guide',
+    toBasics: 'Getting started',
+    allDocs: 'Documentation',
+    steps: {
+      start: {
+        title: 'Connect Start to a node',
+        body: 'Start marks where your story begins. To get going, drag its arrow and drop it on the board, so it connects to a new node.',
+        video: 'On the board, the arrow on Start is dragged to an empty spot and a connected node appears there',
+      },
+      text: {
+        title: 'Add text',
+        body: 'A node is a scene of your story. Click inside it and write. This is what the player will read when they reach this node.',
+        tip: 'Open focus mode ({icon}) to concentrate on writing and format your text.',
+        video: 'Inside a node, the passage of the scene is being written',
+      },
+      answers: {
+        title: 'Add answers',
+        body: 'Answers are the choices the player can make. Click “Add answer” in the node and write something they can do.',
+        video: 'In a node, an answer is added and written',
+      },
+      join: {
+        title: 'Connect an answer to the next node',
+        body: 'Each answer leads to another scene. Drag the answer’s arrow and drop it on the board to create another node, already connected.',
+        tip: 'Connect an answer to several nodes and the player will go to one of them at random!',
+        video: 'The arrow of an answer is dragged to an empty spot and the next node appears there, connected',
+      },
+      preview: {
+        title: 'Preview',
+        body: 'Click “Preview”, up here, and play your story just as the player will see it. You can edit text from the preview.',
+        video: 'The preview opens beside the board and one of the answers is chosen',
+      },
+      share: {
+        title: 'Share',
+        body: 'Click “Share”, up here, and copy the link. Anyone who has it can play without an account.',
+        video: 'The sharing window opens and the link to the story is copied',
+      },
+      nodeTypes: {
+        title: 'Get to know the kinds of node',
+        body: 'Each kind does something different. Create them with the buttons down here or by right-clicking the board:',
+        video: 'A distributor node is created with the buttons below and an end node by right-clicking the board',
+      },
+      events: {
+        title: 'Remember with events',
+        body: 'Events make the story remember what the player did: they add a coin, hand over a key, save a name, and so on. Open the options ({icon}) of an answer and choose “Add event”.',
+        tip: 'Nodes can have events too: they happen when the player reaches the node.',
+        video: 'The options of an answer are opened and an event that gives a coin is added',
+      },
+      requirements: {
+        title: 'Ask for requirements',
+        body: 'A requirement limits who can choose an answer, like a door that only opens with the key. Open the options ({icon}) of the answer and choose “Add requirement”.',
+        tip: 'Under “Display”, in the same options, you decide whether the answer is hidden or shown locked.',
+        video: 'The options of an answer are opened and a requirement of three coins is added',
+      },
+      toAnswers: {
+        title: 'Link to the answers',
+        body: 'A node with answers has two ways in. The top one shows its text; the one by the answers skips it. Connect an arrow to the second to go back to the choices without repeating the scene.',
+        video: 'The arrow of an answer is dragged to the way into the answers of an earlier node',
+      },
+      merge: {
+        title: 'Join paths in one node',
+        body: 'Several answers can lead to the same scene. Drag their arrows to the same node and the story goes on from there, without writing it twice.',
+        video: 'The arrows of two answers are connected to the same node',
+      },
+    },
+    tour: {
+      start: 'Do it step by step',
+      close: 'Leave the walkthrough',
+      progress: '{current} of {total}',
+      back: 'Back',
+      next: 'Next',
+      finish: 'Got it',
+      needsAnswer: 'To go through it step by step, first add an answer to a node.',
+      nodeTypes: {
+        content: {
+          title: 'Choice',
+          text: 'The one you already know: a text with answers to choose from. You will use it the most.',
+        },
+        text: {
+          title: 'Free text',
+          text: 'The player writes their own answer, like their name.\nWhat they write is saved in a property, and you can show it later in any text.',
+        },
+        distributor: {
+          title: 'Distributor',
+          text: 'The player never sees it. It sends them down one route or another depending on what they did before: with the key, to the treasure.\nIt looks at the routes in order and takes the first one that matches. If none does, it goes on through “Otherwise”.',
+        },
+        end: {
+          title: 'End',
+          text: 'It closes the story. You can add links to it, and a story can have as many endings as you like.\nTo create a node, click one of these buttons, or right-click the board and it will appear right there.',
+        },
+      },
+      events: {
+        options: {
+          title: 'The options of the answer',
+          text: 'Let’s make this answer change something about the player.\nEverything an answer can do, besides leading to another node, is in this button.',
+        },
+        add: {
+          title: 'Add event',
+          text: 'The event happens when the player chooses this answer. If they don’t choose it, nothing happens.',
+        },
+        type: {
+          title: 'First, what to remember',
+          text: '**Stat:** a number that goes up and down, like coins or health.\n**Condition:** something the player has or doesn’t have, like a key.\n**Property:** a text, like a name.\nChoose one. If in doubt, start with Stat.',
+        },
+        which: {
+          title: 'Give it a name',
+          text: 'Click here, type a name, like “coins”, and create it.\nYou only create it once: from then on it is in this list, to use in any node or answer.',
+        },
+        amount: {
+          title: 'How much it changes',
+          text: 'With 1, the player gets a coin. With a negative number they lose it: -1 takes one away.\nEvery stat starts at 0.',
+        },
+        state: {
+          title: 'Give it or take it away',
+          text: 'On, the player now has it: they get the key.\nOff, they no longer have it: they used it or lost it.',
+        },
+        property: {
+          title: 'Which text is saved',
+          text: 'Write what the story should remember, like “Morgan”. It replaces whatever was there before.\nTo show it in a text, insert it as a variable from focus mode.',
+        },
+        save: {
+          title: 'Save it',
+          text: 'Once it has a name and a value, save it with this button or with “Got it”. The event stays as a tag: click it to change it.',
+        },
+      },
+      requirements: {
+        options: {
+          title: 'The options of the answer',
+          text: 'A requirement goes on the answer that not everybody will be able to choose. It is in this button too.',
+        },
+        add: {
+          title: 'Add requirement',
+          text: 'The player has to meet it to be able to choose this answer. You can add more than one: they will have to meet them all.',
+        },
+        type: {
+          title: 'What they have to meet',
+          text: '**Stat threshold:** reaching a number, like having 3 coins.\n**Condition:** having something, like a key, or not having it.',
+        },
+        which: {
+          title: 'What is checked',
+          text: 'Click here and choose the same thing one of your events gives.',
+        },
+        amount: {
+          title: 'How much they need',
+          text: 'With 3, the answer is available from 3 coins on.\nChecking doesn’t spend them. To charge for it, add an event with -3 to this same answer.',
+        },
+        state: {
+          title: 'Having it or not',
+          text: 'On, they must have it: the door only opens with the key.\nOff, they must not have it: handy for things that can only happen once.',
+        },
+        save: {
+          title: 'Save it',
+          text: 'Save it with this button or with “Got it”. The requirement stays as a tag on the answer.\nNormally, players who don’t meet it won’t see the answer. To show it locked, go to “Display”, in the same options.',
+        },
+      },
+      merge: {
+        origin: {
+          title: 'A path you already have',
+          text: 'This answer is already connected to a node. Other answers can lead to the same place.',
+        },
+        target: {
+          title: 'Where they meet',
+          text: 'This is that node. It can take as many arrows as you like: the player sees the same scene wherever they come from.',
+        },
+        drag: {
+          title: 'Now, join another path',
+          text: 'Drag the arrow of this other answer and drop it on the highlighted node.\nIf you later need to know which way the player came, put an event on each answer.',
+        },
+      },
+    },
+  },
   project: {
     toggle: 'Project',
     panel: 'Project panel',

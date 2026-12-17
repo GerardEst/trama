@@ -287,7 +287,7 @@ describe('BoardComponent', () => {
     await new Promise<void>(resolve => requestAnimationFrame(() => resolve()))
     expect(component.currentGroupId).toBe('node_2')
     expect(component.activeNodeId()).toBe('node_0')
-    expect(center).toHaveBeenCalledWith(jasmine.objectContaining({ id: 'node_1' }), true)
+    expect(center).toHaveBeenCalledWith(jasmine.objectContaining({ id: 'node_1' }), true, undefined)
     expect(fixture.nativeElement.querySelector('polo-node.node--playing')).not.toBeNull()
   })
 

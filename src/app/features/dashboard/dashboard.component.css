@@ -33,6 +33,18 @@ polo-board {
   pointer-events: none;
   container: board-chrome / inline-size;
 }
+/* The top right of the board: the story's actions and, as wide as them, the guide, down to the
+   controls along the foot. */
+.corner {
+  position: absolute;
+  z-index: 6;
+  top: 16px;
+  right: 16px;
+  bottom: 72px;
+  display: grid;
+  grid-template: auto minmax(0, 1fr) / max-content;
+  gap: var(--polo-space-3);
+}
 .workspace--panel {
   --polo-board-left-inset: 332px;
 }

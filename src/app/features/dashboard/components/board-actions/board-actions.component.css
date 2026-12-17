@@ -3,12 +3,7 @@
   anchor-scope: --board-more;
 }
 
-/* The top corner of the board, inside its pane, so the preview beside it never covers it. */
 .actions {
-  position: absolute;
-  z-index: 6;
-  top: 16px;
-  right: 16px;
   display: flex;
   align-items: center;
   gap: var(--polo-space-2);

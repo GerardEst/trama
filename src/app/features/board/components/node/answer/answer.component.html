@@ -40,10 +40,10 @@
                 <img src="/assets/icons/maximize.svg" alt="" />
                 {{ 'board.editor.focusOn' | t: { label: ('board.answer.text' | t) } }}
               </button>
-              <button type="button" role="menuitem" tabindex="-1" (click)="showPanel('requirement')">
+              <button type="button" role="menuitem" tabindex="-1" data-tour="requirement" (click)="showPanel('requirement')">
                 {{ 'board.requirement.add' | t }}…
               </button>
-              <button type="button" role="menuitem" tabindex="-1" (click)="showPanel('event')">
+              <button type="button" role="menuitem" tabindex="-1" data-tour="event" (click)="showPanel('event')">
                 {{ 'board.event.add' | t }}…
               </button>
               <button

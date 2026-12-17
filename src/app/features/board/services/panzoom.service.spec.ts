@@ -57,6 +57,13 @@ describe('PanzoomService centering', () => {
     expect(position()).toEqual({ x: -4700, y: -4900 })
   }))
 
+  it('centres on what the panels over the board leave free', fakeAsync(() => {
+    initialize()
+    service.centerToNode(target, false, { top: 80, right: 300, bottom: 40, left: 100 })
+    tick(32)
+    expect(position()).toEqual({ x: -4800, y: -4880 })
+  }))
+
   it('moves smoothly to the node using the embedded viewport', fakeAsync(() => {
     initialize()
     service.centerToNode(target, true)

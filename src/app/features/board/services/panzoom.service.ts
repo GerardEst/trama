@@ -121,7 +121,8 @@ export class PanzoomService {
     this.boardReference?.pause()
   }
 
-  centerToNode(node: Pick<node, 'left' | 'top'>, smooth = false) {
+  /** `insets` are what panels over the board cover of it, so it centres on the rest. */
+  centerToNode(node: Pick<node, 'left' | 'top'>, smooth = false, { top, right, bottom, left }: BoardInsets = { top: 0, right: 0, bottom: 0, left: 0 }) {
     this.stopCentering()
     const board = this.boardReference
     if (!board) return
@@ -131,8 +132,8 @@ export class PanzoomService {
     const viewportWidth = viewport?.width ?? window.innerWidth
     const viewportHeight = viewport?.height ?? window.innerHeight
 
-    const finalX = viewportWidth / 2 - (Number(node.left) + 100) * scale
-    const finalY = viewportHeight / 2 - (Number(node.top) + 200) * scale
+    const finalX = (left + viewportWidth - right) / 2 - (Number(node.left) + 100) * scale
+    const finalY = (top + viewportHeight - bottom) / 2 - (Number(node.top) + 200) * scale
 
     if (!smooth || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       board.moveTo(finalX, finalY)

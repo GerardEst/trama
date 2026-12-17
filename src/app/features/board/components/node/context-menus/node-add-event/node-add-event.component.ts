@@ -4,7 +4,10 @@ import {
   ElementRef,
   EventEmitter,
   HostListener,
+  inject,
   Input,
+  OnDestroy,
+  OnInit,
   Output,
   QueryList,
   ViewChildren,
@@ -14,6 +17,7 @@ import { PopupBaseComponent } from 'src/app/shared/components/ui/popup-base/popu
 import { NodeAddModifyRefComponent } from '../node-add-modify-ref/node-add-modify-ref.component'
 import { TranslatePipe } from 'src/app/core/i18n/translate.pipe'
 import { ContextHelpComponent } from 'src/app/shared/context-help/context-help.component'
+import { LogicWindowService } from 'src/app/shared/services/logic-window.service'
 
 @Component({
   selector: 'polo-node-add-event',
@@ -24,7 +28,7 @@ import { ContextHelpComponent } from 'src/app/shared/context-help/context-help.c
 })
 export class NodeAddEventComponent
   extends PopupBaseComponent
-  implements AfterViewInit
+  implements AfterViewInit, OnInit, OnDestroy
 {
   // El popup per configurar l'event
   // S'obre al crear i modificar events
@@ -45,6 +49,16 @@ export class NodeAddEventComponent
   >
 
   confirmingDelete = false
+
+  private readonly logicWindow = inject(LogicWindowService)
+
+  ngOnInit() {
+    this.logicWindow.open.set('events')
+  }
+
+  ngOnDestroy() {
+    this.logicWindow.open.set(undefined)
+  }
 
   get canSave() {
     if (!this.target) return false

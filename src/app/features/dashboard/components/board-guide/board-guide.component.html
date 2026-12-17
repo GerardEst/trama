@@ -1,0 +1,95 @@
+<section class="guide" aria-labelledby="board-guide-title">
+  <div class="head">
+    <h2 class="head__title" id="board-guide-title">{{
+      (guide() === 'basics' ? 'dashboard.boardGuide.title' : 'dashboard.boardGuide.advancedTitle') | t
+    }}</h2>
+    <span class="head__progress" role="status">{{
+      'dashboard.boardGuide.progress' | t: { done: doneCount(), total: steps().length }
+    }}</span>
+    <button class="close" type="button" [attr.aria-label]="'dashboard.boardGuide.close' | t" [title]="'dashboard.boardGuide.close' | t"
+      (click)="closed.emit()">
+      <img width="12" src="/assets/icons/close.svg" alt="" />
+    </button>
+  </div>
+  <ol class="steps">
+    @for (step of steps(); track step) {
+      <li class="step" [class.step--done]="progress.done().has(step)" [class.step--current]="current() === step"
+        [attr.aria-current]="current() === step ? 'step' : null" [attr.data-step]="step">
+        <h3 class="step__heading">
+          <button class="step__toggle" type="button" [id]="'board-guide-' + step" [attr.aria-expanded]="opened() === step" (click)="toggle(step)">
+            {{ titleKey(step) | t }}
+            @if (progress.done().has(step)) {
+              <span class="step__done">({{ 'dashboard.boardGuide.finished' | t }})</span>
+            }
+          </button>
+        </h3>
+        @if (opened() === step) {
+          <div class="step__content" role="group" [attr.aria-labelledby]="'board-guide-' + step">
+            <p class="step__body">
+              <!-- On one line, so the icon stays next to the brackets around it. -->
+              @for (part of parts(bodyKey(step)); track $index) {@if ($index) {&NoBreak;<img class="step__icon" width="13" [src]="'/assets/icons/' + info[step].icon + '.svg'" alt="" />&NoBreak;}{{ part }}}
+            </p>
+            @if (step === 'nodeTypes') {
+              <dl class="step__types">
+                @for (type of nodeTypes; track type) {
+                  <div>
+                    <dt>{{ typeKey(type, 'name') | t }}</dt>&ngsp;
+                    <dd>{{ typeKey(type, 'description') | t }}</dd>
+                  </div>
+                }
+              </dl>
+            }
+            @if (tourOf(step); as tourStep) {
+              @if (canTour(tourStep)) {
+                <polo-basic-button class="step__tour" type="primary" [label]="'dashboard.boardGuide.tour.start' | t"
+                  [text]="('dashboard.boardGuide.tour.start' | t) + ' →'" (click)="tour.set(tourStep)" />
+              } @else if (tourStep !== 'merge') {
+                <p class="step__needs">{{ 'dashboard.boardGuide.tour.needsAnswer' | t }}</p>
+              }
+            }
+            <video class="step__video" width="640" height="354" loop playsinline [muted]="true" [autoplay]="autoplay" [controls]="!autoplay"
+              [src]="videoUrl(step)" [attr.aria-label]="videoKey(step) | t"></video>
+            @if (info[step].tip; as tip) {
+              <p class="step__tip">
+                <strong>{{ 'dashboard.boardGuide.proTip' | t }}</strong>&ngsp;
+                @for (part of parts(tip); track $index) {@if ($index) {&NoBreak;<img class="step__icon" width="13" [src]="'/assets/icons/' + info[step].icon + '.svg'" alt="" />&NoBreak;}{{ part }}}
+              </p>
+            }
+            @if (docsUrl(step); as url) {
+              <a class="link step__docs" [href]="url" target="_blank" rel="noopener noreferrer">
+                <img width="14" src="/assets/icons/docs.svg" alt="" />
+                {{ 'dashboard.boardGuide.docs' | t }}
+                <span aria-hidden="true">↗</span>
+              </a>
+            }
+          </div>
+        }
+      </li>
+    }
+  </ol>
+  <!-- After the first guide comes the advanced one, and after that the docs. -->
+  <div class="foot">
+    @if (!current()) {
+      <p class="foot__done">{{ (guide() === 'basics' ? 'dashboard.boardGuide.basicsDone' : 'dashboard.boardGuide.advancedDone') | t }}</p>
+    }
+    @if (guide() === 'basics') {
+      <button class="link foot__next" type="button" (click)="follow('advanced')">
+        {{ 'dashboard.boardGuide.toAdvanced' | t }}
+        <span aria-hidden="true">→</span>
+      </button>
+    } @else {
+      <button class="link" type="button" (click)="follow('basics')">
+        <span aria-hidden="true">←</span>
+        {{ 'dashboard.boardGuide.toBasics' | t }}
+      </button>
+      <a class="link foot__next" [href]="docsHome()" target="_blank" rel="noopener noreferrer">
+        {{ 'dashboard.boardGuide.allDocs' | t }}
+        <span aria-hidden="true">↗</span>
+      </a>
+    }
+  </div>
+</section>
+<!-- Each tour starts anew, also when one follows another. -->
+@for (step of tour() ? [tour()!] : []; track step) {
+  <polo-board-tour [step]="step" (nodeRequested)="nodeRequested.emit($event)" (tourEnded)="endTour(step, $event)" />
+}

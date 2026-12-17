@@ -1,0 +1,292 @@
+/* Under the story's actions and exactly as wide, whatever they measure in each language: it asks
+   for no width of its own, and the corner they share gives it theirs. */
+:host {
+  display: flex;
+  align-self: start;
+  width: 0;
+  min-width: 100%;
+  max-height: 100%;
+  pointer-events: auto;
+}
+
+.guide {
+  box-sizing: border-box;
+  width: 100%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: var(--polo-space-3);
+  color: var(--polo-color-text);
+  background: var(--polo-color-surface);
+  border: 1px solid var(--polo-color-border);
+  border-radius: var(--polo-radius-panel);
+  box-shadow: var(--polo-shadow-floating);
+  font-family: var(--polo-font-ui);
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  gap: var(--polo-space-2);
+  min-height: 28px;
+}
+.head__title {
+  margin: 0;
+  color: var(--polo-color-text-strong);
+  font-size: 14px;
+  font-weight: 800;
+}
+.head__progress {
+  margin-left: auto;
+  color: var(--polo-color-text-secondary);
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: lining-nums;
+}
+
+.close {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--polo-radius-control);
+  background: none;
+  cursor: pointer;
+}
+.close:hover {
+  background: var(--polo-color-surface-subtle);
+}
+.close:focus-visible, .link:focus-visible, .step__toggle:focus-visible {
+  outline: 2px solid var(--polo-color-focus);
+  outline-offset: 2px;
+}
+
+/* A path from one step to the next, like the connections of a story. */
+.steps {
+  margin: var(--polo-space-2) 0 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+.step {
+  position: relative;
+  padding: 0 0 var(--polo-space-3) 34px;
+  counter-increment: step;
+}
+.step:last-child {
+  padding-bottom: 0;
+}
+.step::before {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: 24px;
+  height: 24px;
+  border: 1px dashed var(--polo-color-border-strong);
+  border-radius: 50%;
+  color: var(--polo-color-text-secondary);
+  font-size: 12px;
+  font-weight: 700;
+  font-variant-numeric: lining-nums;
+  content: counter(step);
+}
+.step:not(:last-child)::after {
+  position: absolute;
+  top: 26px;
+  bottom: 2px;
+  left: 11px;
+  border-left: 2px dotted var(--polo-color-border-strong);
+  content: '';
+}
+.step__heading {
+  margin: 0;
+}
+.step__toggle {
+  display: block;
+  width: 100%;
+  margin: 0;
+  padding: 3px 0;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  color: var(--polo-color-text-secondary);
+  font: 600 13px/18px var(--polo-font-ui);
+  text-align: left;
+  cursor: pointer;
+}
+/* The number is part of what opens the step. */
+.step__toggle::before {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 34px;
+  height: 24px;
+  content: '';
+}
+.step__toggle:hover, .step__toggle[aria-expanded='true'] {
+  color: var(--polo-color-text-strong);
+}
+.step--current::before {
+  border: 0;
+  background: var(--polo-color-accent);
+  color: var(--polo-color-text-on-accent);
+  font-weight: 800;
+}
+.step--current .step__toggle {
+  color: var(--polo-color-text-strong);
+  font-weight: 800;
+}
+.step--done::before {
+  border: 0;
+  background: var(--polo-color-success);
+  color: var(--polo-color-text-on-success);
+  font-weight: 800;
+  content: '✓';
+  animation: step-done 320ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.step--done:not(:last-child)::after {
+  border-left-color: var(--polo-color-success);
+}
+/* The tick, for who cannot see it. */
+.step__done {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+@keyframes step-done {
+  from {
+    scale: 0.4;
+  }
+}
+
+.step__content {
+  padding-bottom: var(--polo-space-1);
+  animation: step-open 240ms ease-out;
+}
+@keyframes step-open {
+  from {
+    opacity: 0;
+    translate: 0 -6px;
+  }
+}
+.step__body {
+  margin: var(--polo-space-1) 0 var(--polo-space-3);
+  font-size: 13px;
+  line-height: 1.5;
+}
+.step__video {
+  /* As wide as the guide, over the path between the steps, so the small board reads better. */
+  position: relative;
+  z-index: 1;
+  display: block;
+  box-sizing: border-box;
+  width: calc(100% + 34px);
+  height: auto;
+  margin-left: -34px;
+  border: 1px solid var(--polo-color-border);
+  border-radius: var(--polo-radius-control);
+  background: var(--polo-color-canvas);
+}
+.step__tour {
+  display: flex;
+  margin: 0 0 var(--polo-space-3);
+}
+.step__needs {
+  margin: 0 0 var(--polo-space-3);
+  color: var(--polo-color-text-secondary);
+  font-size: 13px;
+  line-height: 1.5;
+}
+.step__icon {
+  margin: 0 1px;
+  vertical-align: -2px;
+}
+.step__types {
+  display: grid;
+  gap: 6px;
+  margin: 0 0 var(--polo-space-3);
+  font-size: 13px;
+  line-height: 1.4;
+}
+.step__types dt {
+  display: inline;
+  color: var(--polo-color-text-strong);
+  font-weight: 700;
+}
+.step__types dt::after {
+  content: ':';
+}
+.step__types dd {
+  display: inline;
+  margin: 0;
+}
+.step__tip {
+  margin: var(--polo-space-3) 0 0;
+  padding: var(--polo-space-2) var(--polo-space-3);
+  border-radius: var(--polo-radius-control);
+  background: var(--polo-color-surface-subtle);
+  font-size: 13px;
+  line-height: 1.5;
+}
+.step__tip strong {
+  color: var(--polo-color-text-strong);
+  font-weight: 800;
+}
+.step__docs {
+  margin-top: var(--polo-space-3);
+}
+
+.link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--polo-space-2);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--polo-color-action);
+  font: 700 13px/1.4 var(--polo-font-ui);
+  text-decoration: none;
+  cursor: pointer;
+}
+.link:hover {
+  text-decoration: underline;
+}
+
+.foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--polo-space-2);
+  margin-top: var(--polo-space-3);
+  padding-top: var(--polo-space-3);
+  border-top: 1px solid var(--polo-color-border);
+}
+.foot__done {
+  flex-basis: 100%;
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.foot__next {
+  margin-left: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .step--done::before, .step__content {
+    animation: none;
+  }
+}
+
+/* A board narrowed by the preview has no room for it beside the story. */
+@container board-chrome (max-width: 760px) {
+  :host {
+    display: none;
+  }
+}

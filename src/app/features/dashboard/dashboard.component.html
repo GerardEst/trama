@@ -4,16 +4,23 @@
   <div class="boardPane">
     <polo-board #board [grid]="true" [groupControls]="true" [embedded]="linearOpen()" [playingNodeId]="playingNodeId()" />
     <!-- Everything around the board sits inside its pane, so the preview beside it never covers it:
-         where the author is and what they can do with the story along the top, the project down
-         the left, and the board's own controls along the foot. -->
+         where the author is and what they can do with the story along the top, with the first steps
+         under it, the project down the left, and the board's own controls along the foot. -->
     <div class="chrome">
       <polo-board-header #header (newStory)="createNewStory()" />
-      <polo-board-actions [previewOpen]="linearOpen() && !mobileBoard()" (previewRequested)="openLinearView()" (shareRequested)="openShare()"
-        (optionsRequested)="openStoryOptions()" />
+      <div class="corner">
+        <polo-board-actions [previewOpen]="linearOpen() && !mobileBoard()" (previewRequested)="openLinearView()" (shareRequested)="openShare()"
+          (optionsRequested)="openStoryOptions()" />
+        <!-- It waits for the story, which says the step it is at. It would cover a phone's whole board. -->
+        @if (guideOpen() && activeStory.storyId() && !viewport.mobile()) {
+          <polo-board-guide #guide (closed)="setGuide(false)" (nodeRequested)="showNode($event)" />
+        }
+      </div>
       <polo-story-panel [open]="sidebarOpen()" (closed)="setSidebar(false)" />
       <polo-board-controls #controls [sidebarOpen]="sidebarOpen()" [zoom]="board.zoomPercent()" (sidebarToggled)="setSidebar(!sidebarOpen())"
         (historyRequested)="restoreHistory($event)" (createRequested)="board.createNodeInView($event)"
-        (createMenuRequested)="board.openCreateMenu()" (viewRequested)="changeView($event)" />
+        (createMenuRequested)="board.openCreateMenu()" (viewRequested)="changeView($event)"
+        (guideRequested)="setGuide(true)" />
     </div>
   </div>
   @if (linearOpen()) {

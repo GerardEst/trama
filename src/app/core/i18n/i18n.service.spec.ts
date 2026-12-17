@@ -112,6 +112,8 @@ describe('Translations', () => {
     'settings.billing.creator', 'dashboard.statistics.no',
     // A minute is abbreviated alike in the three languages.
     'dashboard.overview.learnTime',
+    // The guide's tips are called the same in the three languages.
+    'dashboard.boardGuide.proTip',
   ])
 
   for (const [lang, dictionary] of Object.entries({ es, ca })) {

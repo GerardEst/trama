@@ -128,17 +128,26 @@
   margin: 0;
   text-align: right;
 }
+.shortcuts__more {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--polo-space-2) var(--polo-space-4);
+  margin-top: var(--polo-space-4);
+  padding-top: var(--polo-space-3);
+  border-top: 1px solid var(--polo-color-border);
+}
 .shortcuts__guide {
   display: flex;
   align-items: center;
   gap: var(--polo-space-2);
-  margin-top: var(--polo-space-4);
-  padding-top: var(--polo-space-3);
-  border-top: 1px solid var(--polo-color-border);
+  padding: 0;
+  border: 0;
+  background: none;
   color: var(--polo-color-action);
-  font-size: 13px;
-  font-weight: 700;
+  font: 700 13px var(--polo-font-ui);
   text-decoration: none;
+  cursor: pointer;
 }
 .shortcuts__guide:hover {
   text-decoration: underline;
@@ -171,6 +180,12 @@
   }
   polo-basic-button.createMenu {
     display: inline-flex;
+  }
+}
+/* The guide has no room there either. */
+@container board-chrome (max-width: 760px) {
+  .shortcuts__guide--start {
+    display: none;
   }
 }
 @container board-chrome (max-width: 420px) {

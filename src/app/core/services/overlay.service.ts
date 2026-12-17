@@ -3,6 +3,7 @@ import {
   EmbeddedViewRef,
   createComponent,
   inject,
+  signal,
 } from '@angular/core'
 import { NavigationEnd, NavigationStart, Router } from '@angular/router'
 
@@ -21,6 +22,9 @@ export const KEEP_OVERLAYS = 'keepOverlays'
 export abstract class OverlayService {
   protected appRef = inject(ApplicationRef)
   protected componentRef: any
+  private readonly shown = signal(false)
+  /** Whether it covers the page now. */
+  readonly isOpen = this.shown.asReadonly()
   private pageContent: HTMLElement | null
 
   constructor() {
@@ -56,6 +60,7 @@ export abstract class OverlayService {
     // block the scroll to prevent issues
     if (this.pageContent) this.pageContent.style.overflow = 'hidden'
 
+    this.shown.set(true)
     return this.componentRef
   }
 
@@ -64,6 +69,7 @@ export abstract class OverlayService {
       this.appRef.detachView(this.componentRef.hostView)
       this.componentRef.destroy()
       this.componentRef = null
+      this.shown.set(false)
 
       // unblock scroll
       if (this.pageContent) this.pageContent.style.overflow = 'auto'

@@ -42,6 +42,7 @@ export class BoardControlsComponent {
   readonly createRequested = output<CreatableNodeType>()
   readonly createMenuRequested = output<void>()
   readonly viewRequested = output<BoardViewRequest>()
+  readonly guideRequested = output<void>()
 
   @ViewChild('shortcutsPanel') shortcutsPanel?: ElementRef<HTMLElement>
 

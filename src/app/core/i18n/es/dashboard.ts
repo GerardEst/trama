@@ -167,6 +167,186 @@ export const dashboard: Dictionary['dashboard'] = {
     helpKeys: '?',
     guide: 'Guía completa',
   },
+  boardGuide: {
+    title: 'Guía de iniciación',
+    advancedTitle: 'Guía avanzada',
+    close: 'Cerrar la guía',
+    docs: 'Ver en la documentación',
+    progress: '{done} de {total} hechos',
+    finished: 'Hecho',
+    proTip: 'Pro tip:',
+    basicsDone: '¡Ya lo tienes! Tu historia ya se puede jugar.',
+    advancedDone: 'Esto es todo. Para lo demás, tienes la documentación.',
+    toAdvanced: 'Pasar a la guía avanzada',
+    toBasics: 'Guía de iniciación',
+    allDocs: 'Documentación',
+    steps: {
+      start: {
+        title: 'Une Inicio a un nodo',
+        body: 'Inicio marca el punto inicial de la historia. Para empezar, arrastra su flecha y suéltala en el tablero para que se una a un nuevo nodo.',
+        video: 'En el tablero, la flecha de Inicio se arrastra hasta un espacio vacío y allí aparece un nodo conectado',
+      },
+      text: {
+        title: 'Añadir texto',
+        body: 'Un nodo es una escena de la historia. Haz clic dentro y escribe. Esto es lo que leerá el jugador cuando llegue a este nodo.',
+        tip: 'Abre el modo concentración ({icon}) para centrarte en escribir y tener texto enriquecido.',
+        video: 'Dentro de un nodo se escribe el pasaje de la escena',
+      },
+      answers: {
+        title: 'Añadir respuestas',
+        body: 'Las respuestas son las decisiones que podrá escoger el jugador. Haz clic en «Añadir respuesta» en el nodo y escribe qué puede hacer.',
+        video: 'En un nodo se añade una respuesta y se escribe',
+      },
+      join: {
+        title: 'Unir una respuesta al siguiente nodo',
+        body: 'Cada respuesta lleva a otra escena. Arrastra la flecha de la respuesta y suéltala en el tablero para crear otro nodo unido.',
+        tip: '¡Une una respuesta a distintos nodos para que el jugador vaya a uno de ellos aleatoriamente!',
+        video: 'La flecha de una respuesta se arrastra hasta un espacio vacío y allí aparece el siguiente nodo, conectado',
+      },
+      preview: {
+        title: 'Previsualizar',
+        body: 'Haz clic en «Previsualizar», aquí arriba, y juega tu historia tal como la verá el jugador. Puedes editar texto desde la previsualización.',
+        video: 'La previsualización se abre junto al tablero y se elige una de las respuestas',
+      },
+      share: {
+        title: 'Compartir',
+        body: 'Haz clic en «Compartir», aquí arriba, y copia el enlace. Quien lo tenga podrá jugar sin registrarse.',
+        video: 'Se abre la ventana de compartir y se copia el enlace de la historia',
+      },
+      nodeTypes: {
+        title: 'Conocer los tipos de nodo',
+        body: 'Cada tipo hace algo distinto. Créalos con los botones de aquí abajo o con clic derecho en el tablero:',
+        video: 'Se crea un nodo distribuidor con los botones de abajo y un nodo final con clic derecho en el tablero',
+      },
+      events: {
+        title: 'Recordar con eventos',
+        body: 'Los eventos hacen que la historia recuerde qué ha hecho el jugador: suman una moneda, le dan una llave, guardan un nombre, etc. Abre las opciones ({icon}) de una respuesta y elige «Añadir evento».',
+        tip: 'Los nodos también pueden tener eventos: se activan cuando el jugador llega al nodo.',
+        video: 'Se abren las opciones de una respuesta y se añade un evento que da una moneda',
+      },
+      requirements: {
+        title: 'Pedir requisitos',
+        body: 'Un requisito limita quién puede escoger una respuesta, como una puerta que solo se abre con la llave. Abre las opciones ({icon}) de la respuesta y elige «Añadir requisito».',
+        tip: 'En «Visualización», en las mismas opciones, decides si la respuesta se oculta o se muestra bloqueada.',
+        video: 'Se abren las opciones de una respuesta y se añade un requisito de tres monedas',
+      },
+      toAnswers: {
+        title: 'Enlazar con las respuestas',
+        body: 'Un nodo con respuestas tiene dos entradas. La de arriba muestra su texto; la de las respuestas se lo salta. Une una flecha a la segunda para volver a las opciones sin repetir la escena.',
+        video: 'La flecha de una respuesta se arrastra hasta la entrada de las respuestas de un nodo anterior',
+      },
+      merge: {
+        title: 'Juntar caminos en un nodo',
+        body: 'Varias respuestas pueden llevar a la misma escena. Arrastra sus flechas hasta un mismo nodo y la historia seguirá desde ahí, sin escribirla dos veces.',
+        video: 'Las flechas de dos respuestas se unen al mismo nodo',
+      },
+    },
+    tour: {
+      start: 'Hazlo paso a paso',
+      close: 'Salir del paso a paso',
+      progress: '{current} de {total}',
+      back: 'Atrás',
+      next: 'Siguiente',
+      finish: 'Entendido',
+      needsAnswer: 'Para verlo paso a paso, añade antes una respuesta a un nodo.',
+      nodeTypes: {
+        content: {
+          title: 'Selección',
+          text: 'El que ya conoces: un texto con respuestas para escoger. Es el que más usarás.',
+        },
+        text: {
+          title: 'Texto libre',
+          text: 'El jugador escribe su propia respuesta, como su nombre.\nLo que escriba se guarda en una propiedad, y puedes mostrarlo más adelante en cualquier texto.',
+        },
+        distributor: {
+          title: 'Distribuidor',
+          text: 'El jugador no lo ve. Lo envía por una ruta u otra según lo que haya hecho antes: si tiene la llave, al tesoro.\nMira las rutas en orden y toma la primera que se cumple. Si no se cumple ninguna, sigue por «En otro caso».',
+        },
+        end: {
+          title: 'Final',
+          text: 'Cierra la historia. Puedes añadirle enlaces, y la historia puede tener tantos finales como quieras.\nPara crear un nodo, haz clic en uno de estos botones, o haz clic derecho en el tablero y aparecerá justo ahí.',
+        },
+      },
+      events: {
+        options: {
+          title: 'Las opciones de la respuesta',
+          text: 'Vamos a hacer que esta respuesta cambie algo del jugador.\nTodo lo que puede hacer una respuesta, además de llevar a otro nodo, está en este botón.',
+        },
+        add: {
+          title: 'Añadir evento',
+          text: 'El evento ocurrirá cuando el jugador escoja esta respuesta. Si no la escoge, no pasará nada.',
+        },
+        type: {
+          title: 'Primero, qué quieres recordar',
+          text: '**Estadística:** un número que sube y baja, como las monedas o la vida.\n**Condición:** algo que se tiene o no se tiene, como una llave.\n**Propiedad:** un texto, como un nombre.\nEscoge una. Si dudas, empieza por Estadística.',
+        },
+        which: {
+          title: 'Ponle un nombre',
+          text: 'Haz clic aquí, escribe un nombre, como «monedas», y créalo.\nSolo se crea una vez: después lo encontrarás en esta lista para usarlo en cualquier nodo o respuesta.',
+        },
+        amount: {
+          title: 'Cuánto cambia',
+          text: 'Con un 1, el jugador gana una moneda. Con un número negativo la pierde: -1 le quita una.\nTodas las estadísticas empiezan en 0.',
+        },
+        state: {
+          title: 'Dársela o quitársela',
+          text: 'Activado, el jugador pasa a tenerla: recibe la llave.\nDesactivado, deja de tenerla: la ha gastado o la ha perdido.',
+        },
+        property: {
+          title: 'Qué texto se guarda',
+          text: 'Escribe lo que la historia debe recordar, como «Morgan». Sustituye a lo que hubiera antes.\nPara mostrarlo en un texto, insértalo como variable desde el modo concentración.',
+        },
+        save: {
+          title: 'Guárdalo',
+          text: 'Con el nombre y el valor puestos, guárdalo con este botón o con «Entendido». El evento quedará como una etiqueta: haz clic en ella para cambiarlo.',
+        },
+      },
+      requirements: {
+        options: {
+          title: 'Las opciones de la respuesta',
+          text: 'Un requisito se pone en la respuesta que no todo el mundo podrá escoger. También está en este botón.',
+        },
+        add: {
+          title: 'Añadir requisito',
+          text: 'El jugador tendrá que cumplirlo para poder escoger esta respuesta. Puedes poner más de uno: tendrá que cumplirlos todos.',
+        },
+        type: {
+          title: 'Qué hay que cumplir',
+          text: '**Mínimo de estadística:** llegar a un número, como tener 3 monedas.\n**Condición:** tener algo, como una llave, o no tenerlo.',
+        },
+        which: {
+          title: 'Qué se comprueba',
+          text: 'Haz clic aquí y escoge lo mismo que da uno de tus eventos.',
+        },
+        amount: {
+          title: 'Cuánto hace falta',
+          text: 'Con un 3, la respuesta estará disponible a partir de 3 monedas.\nComprobarlo no las gasta. Para cobrarlas, añade a esta misma respuesta un evento con -3.',
+        },
+        state: {
+          title: 'Tenerlo o no tenerlo',
+          text: 'Activado, hay que tenerlo: la puerta solo se abre con la llave.\nDesactivado, hay que no tenerlo: va bien para lo que solo puede pasar una vez.',
+        },
+        save: {
+          title: 'Guárdalo',
+          text: 'Guárdalo con este botón o con «Entendido». El requisito quedará como una etiqueta en la respuesta.\nNormalmente, quien no lo cumpla no verá la respuesta. Para enseñarla bloqueada, entra en «Visualización», en las mismas opciones.',
+        },
+      },
+      merge: {
+        origin: {
+          title: 'Un camino ya hecho',
+          text: 'Esta respuesta ya está unida a un nodo. Otras respuestas pueden llevar al mismo sitio.',
+        },
+        target: {
+          title: 'Donde se encuentran',
+          text: 'Este es ese nodo. Puede recibir todas las flechas que quieras: el jugador verá la misma escena, venga de donde venga.',
+        },
+        drag: {
+          title: 'Ahora, junta otro camino',
+          text: 'Arrastra la flecha de esta otra respuesta y suéltala sobre el nodo marcado.\nSi después necesitas saber por dónde ha venido el jugador, pon un evento en cada respuesta.',
+        },
+      },
+    },
+  },
   project: {
     toggle: 'Proyecto',
     panel: 'Panel del proyecto',

@@ -2,7 +2,10 @@ import {
   Component,
   EventEmitter,
   HostListener,
+  inject,
   Input,
+  OnDestroy,
+  OnInit,
   Output,
 } from '@angular/core'
 import { ChoiceCardComponent } from 'src/app/shared/components/ui/choice-card/choice-card.component'
@@ -10,6 +13,7 @@ import { PopupBaseComponent } from 'src/app/shared/components/ui/popup-base/popu
 import { NodeAddModifyRefComponent } from '../node-add-modify-ref/node-add-modify-ref.component'
 import { TranslatePipe } from 'src/app/core/i18n/translate.pipe'
 import { ContextHelpComponent } from 'src/app/shared/context-help/context-help.component'
+import { LogicWindowService } from 'src/app/shared/services/logic-window.service'
 
 @Component({
   selector: 'polo-node-add-requirement',
@@ -18,7 +22,7 @@ import { ContextHelpComponent } from 'src/app/shared/context-help/context-help.c
   templateUrl: './node-add-requirement.component.html',
   styleUrl: './node-add-requirement.component.css',
 })
-export class NodeAddRequirementComponent extends PopupBaseComponent {
+export class NodeAddRequirementComponent extends PopupBaseComponent implements OnInit, OnDestroy {
   @Output() onSaveRequirement = new EventEmitter<{
     target: string
     amount: string | number
@@ -39,6 +43,16 @@ export class NodeAddRequirementComponent extends PopupBaseComponent {
   @Input() amount?: string | number
 
   confirmingDelete = false
+
+  private readonly logicWindow = inject(LogicWindowService)
+
+  ngOnInit() {
+    this.logicWindow.open.set('requirements')
+  }
+
+  ngOnDestroy() {
+    this.logicWindow.open.set(undefined)
+  }
 
   get canSave() {
     if (!this.target) return false

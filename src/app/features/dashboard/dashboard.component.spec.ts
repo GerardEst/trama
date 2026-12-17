@@ -2,6 +2,8 @@ import { ComponentFixture, TestBed } from '@angular/core/testing'
 import { provideRouter } from '@angular/router'
 import { By } from '@angular/platform-browser'
 import { BoardActionsComponent } from './components/board-actions/board-actions.component'
+import { BoardGuideComponent } from './components/board-guide/board-guide.component'
+import { ViewportService } from 'src/app/core/services/viewport.service'
 import { BoardControlsComponent } from './components/board-controls/board-controls.component'
 
 import { DashboardComponent } from './dashboard.component'
@@ -82,7 +84,7 @@ describe('DashboardComponent', () => {
     actions.previewRequested.emit()
     expect(open).toHaveBeenCalledTimes(1)
     expect(fixture.nativeElement.querySelector('.workspaceToggle')).toBeNull()
-    for (const panel of ['polo-board-header', 'polo-board-actions', 'polo-story-panel', 'polo-board-controls']) {
+    for (const panel of ['polo-board-header', '.corner > polo-board-actions', 'polo-story-panel', 'polo-board-controls']) {
       expect(fixture.nativeElement.querySelector(`.boardPane > .chrome > ${panel}`)).withContext(panel).not.toBeNull()
     }
   })
@@ -104,6 +106,64 @@ describe('DashboardComponent', () => {
       if (previous === null) localStorage.removeItem('polo-board-panel')
       else localStorage.setItem('polo-board-panel', previous)
     }
+  })
+
+  describe('what starts open', () => {
+    const keys = ['polo-board-panel', 'polo-board-guide']
+    let previous: (string | null)[]
+    let developed: jasmine.Spy<DatabaseService['hasDevelopedStory']>
+
+    beforeEach(() => {
+      previous = keys.map((key) => localStorage.getItem(key))
+      keys.forEach((key) => localStorage.removeItem(key))
+      TestBed.inject(ViewportService).mobile.set(false)
+      TestBed.inject(ActiveStoryService).load('story-1', 'Story', { nodes: [] })
+      developed = spyOn(TestBed.inject(DatabaseService), 'hasDevelopedStory').and.resolveTo(false)
+    })
+
+    afterEach(() => keys.forEach((key, index) => {
+      const value = previous[index]
+      if (value === null) localStorage.removeItem(key)
+      else localStorage.setItem(key, value)
+    }))
+
+    const openBoard = async () => {
+      const board = TestBed.createComponent(DashboardComponent)
+      board.detectChanges()
+      await Promise.resolve()
+      board.detectChanges()
+      return { board, guide: () => board.debugElement.query(By.directive(BoardGuideComponent)) }
+    }
+
+    it('is the guide for new authors, until they close it, and not the project panel', async () => {
+      const first = await openBoard()
+      expect(first.board.componentInstance.sidebarOpen()).toBeFalse()
+      expect(first.guide()).not.toBeNull()
+      // Still there once their story has grown.
+      developed.and.resolveTo(true)
+      const second = await openBoard()
+      ;(second.guide().componentInstance as BoardGuideComponent).closed.emit()
+      second.board.detectChanges()
+      expect(second.guide()).toBeNull()
+      developed.and.resolveTo(false)
+      expect((await openBoard()).guide()).toBeNull()
+    })
+
+    it('is nothing for authors with a developed story, who find the guide in the help', async () => {
+      developed.and.resolveTo(true)
+      const { board, guide } = await openBoard()
+      expect(guide()).toBeNull()
+      const controls = board.debugElement.query(By.directive(BoardControlsComponent)).componentInstance as BoardControlsComponent
+      controls.guideRequested.emit()
+      board.detectChanges()
+      expect(guide()).not.toBeNull()
+    })
+
+    it('waits to know the author before it decides about the guide', async () => {
+      developed.and.resolveTo(undefined)
+      expect((await openBoard()).guide()).toBeNull()
+      expect(localStorage.getItem('polo-board-guide')).toBeNull()
+    })
   })
 
   it('sends the view controls to the board, fitting the story clear of the open panel', () => {

@@ -184,6 +184,25 @@ export class DatabaseService implements OnDestroy {
     return data.map((row) => row.created_at as string)
   }
 
+  /** Whether the author has a story with more than three nodes; undefined if it could not be read. */
+  async hasDevelopedStory(): Promise<boolean | undefined> {
+    const userId = this.user()?.id
+    if (!userId) return undefined
+    const { data, error } = await this.supabase
+      .from('stories')
+      .select('id')
+      .eq('profile_id', userId)
+      // Its fourth node, so no story has to be downloaded to count them.
+      .not('tree->nodes->3', 'is', null)
+      .limit(1)
+
+    if (error || !data) {
+      console.error('Could not check the stories of the author', error)
+      return undefined
+    }
+    return data.length > 0
+  }
+
   async getStoryWithID(storyId: string, basicInfo = false) {
     if (!environment.production)
       console.log(

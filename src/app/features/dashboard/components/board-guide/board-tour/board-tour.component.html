@@ -1,0 +1,33 @@
+<!-- In the top layer, over the windows it explains. They close with a click outside them, so what
+     happens in the card stays in it. -->
+<div #layer class="tour" popover="manual">
+  <div #ring class="ring" hidden></div>
+  <div #otherRing class="ring" hidden></div>
+  <div #card class="card" role="dialog" aria-labelledby="board-tour-title" aria-describedby="board-tour-text"
+    (click)="$event.stopPropagation()" (pointerdown)="$event.stopPropagation()" (touchstart)="$event.stopPropagation()"
+    (keydown)="onKeydown($event)">
+    @if (text(); as text) {
+      <div aria-live="polite">
+        <h2 class="card__title" id="board-tour-title">{{ titleKey(text) | t }}</h2>
+        <div id="board-tour-text">
+          @for (paragraph of paragraphs(text); track $index) {
+            <!-- On one line, so no space is added around the words in bold. -->
+            <p class="card__text">@for (part of paragraph; track $index) {@if ($odd) {<strong>{{ part }}</strong>} @else {{{ part }}}}</p>
+          }
+        </div>
+      </div>
+    }
+    <div class="card__foot">
+      <span class="card__progress">{{ 'dashboard.boardGuide.tour.progress' | t: { current: index() + 1, total: stops().length } }}</span>
+      @if (canGoBack()) {
+        <polo-basic-button [text]="'dashboard.boardGuide.tour.back' | t" (click)="back()" />
+      }
+      <polo-basic-button #nextButton type="primary" (click)="next()"
+        [text]="(last() ? 'dashboard.boardGuide.tour.finish' : 'dashboard.boardGuide.tour.next') | t" />
+    </div>
+    <button class="card__close" type="button" [attr.aria-label]="'dashboard.boardGuide.tour.close' | t"
+      [title]="'dashboard.boardGuide.tour.close' | t" (click)="tourEnded.emit('left')">
+      <img width="11" src="/assets/icons/close.svg" alt="" />
+    </button>
+  </div>
+</div>

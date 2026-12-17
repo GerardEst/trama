@@ -7,6 +7,8 @@ import { BoardHeaderComponent } from './components/board-header/board-header.com
 import { DatabaseService } from 'src/app/core/services/database.service'
 import { StoryPanelComponent } from 'src/app/features/dashboard/components/story-panel/story-panel.component'
 import { BoardActionsComponent } from './components/board-actions/board-actions.component'
+import { BoardGuideProgressService } from './components/board-guide/board-guide-progress.service'
+import { BoardGuideComponent } from './components/board-guide/board-guide.component'
 import { BoardControlsComponent, BoardViewRequest } from './components/board-controls/board-controls.component'
 import { ActiveStoryService } from 'src/app/shared/services/active-story.service'
 import { findNodeInTree } from 'src/app/shared/utils/tree-searching'
@@ -23,21 +25,32 @@ import { ShareStoryComponent } from './modals/share-story/share-story.component'
 import { StoryOptionsModalComponent } from './modals/story-options/story-options-modal.component'
 import { buildExampleStory, EXAMPLE_STORY_COPY } from 'src/app/shared/example-story/exampleStory'
 import { isMobileLayout } from 'src/app/core/constants'
+import { ViewportService } from 'src/app/core/services/viewport.service'
 import { BoardInsets } from '../board/services/panzoom.service'
 
 const PANEL_PREFERENCE = 'polo-board-panel'
 /** The project panel's width plus the gaps around it, for what is centred on the rest of the board. */
 const PANEL_INSET = 332
 
-/** Open as the author last left it; at first, only where the board has room for it beside the story. */
-function initialPanelState(): boolean {
+const GUIDE_PREFERENCE = 'polo-board-guide'
+
+/** Open as the author last left it; undefined before that. */
+function savedOpen(preference: string): boolean | undefined {
   try {
-    const saved = localStorage.getItem(PANEL_PREFERENCE)
+    const saved = localStorage.getItem(preference)
     if (saved) return saved === 'open'
   } catch {
-    // Without storage the panel follows the screen size.
+    // Without storage it starts the same every time.
   }
-  return typeof window !== 'undefined' && window.innerWidth >= 1280 && !isMobileLayout()
+  return undefined
+}
+
+function saveOpen(preference: string, open: boolean) {
+  try {
+    localStorage.setItem(preference, open ? 'open' : 'closed')
+  } catch {
+    // It still opens and closes; it is only not remembered.
+  }
 }
 
 @Component({
@@ -50,6 +63,7 @@ function initialPanelState(): boolean {
     BoardHeaderComponent,
     StoryPanelComponent,
     BoardActionsComponent,
+    BoardGuideComponent,
     BoardControlsComponent,
     LinearEditorComponent,
     TranslatePipe,
@@ -63,7 +77,11 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
   @ViewChild('header') header?: BoardHeaderComponent
   @ViewChild('linear') linear?: LinearEditorComponent
   @ViewChild('controls') controls?: BoardControlsComponent
-  readonly sidebarOpen = signal(initialPanelState())
+  @ViewChild('guide', { read: ElementRef }) guide?: ElementRef<HTMLElement>
+  /** Closed until the author asks for it: a new story has nothing to show there yet. */
+  readonly sidebarOpen = signal(savedOpen(PANEL_PREFERENCE) ?? false)
+  /** Undefined until it is known whether the author is new to the board, who starts with it open. */
+  readonly guideOpen = signal(savedOpen(GUIDE_PREFERENCE))
   /** The address names a story that does not exist (any more) or is not the author's. */
   readonly missing = signal(false)
   readonly linearOpen = signal(false)
@@ -78,6 +96,7 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
   openLinearView() {
     this.linearOpen.set(true)
     this.mobileBoard.set(false)
+    this.guideProgress.complete('preview')
   }
 
   async openShare() {
@@ -85,6 +104,7 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
     // Sharing needs a stored story, so an untouched example is saved first.
     if (!(await this.mutations.ensureSaved())) return
     this.modal.launch(ShareStoryComponent)
+    this.guideProgress.complete('share')
   }
 
   openStoryOptions() {
@@ -94,11 +114,23 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
 
   setSidebar(open: boolean) {
     this.sidebarOpen.set(open)
-    try {
-      localStorage.setItem(PANEL_PREFERENCE, open ? 'open' : 'closed')
-    } catch {
-      // The panel still opens and closes; it is only not remembered.
-    }
+    saveOpen(PANEL_PREFERENCE, open)
+  }
+
+  setGuide(open: boolean) {
+    this.guideOpen.set(open)
+    saveOpen(GUIDE_PREFERENCE, open)
+  }
+
+  /**
+   * The guide is for authors who have not developed a story yet. Decided only once, so it stays open
+   * while their first story grows, until they close it.
+   */
+  private async offerGuide() {
+    if (this.guideOpen() !== undefined) return
+    const developed = await this.db.hasDevelopedStory()
+    // Meanwhile the author may have asked for it.
+    if (developed !== undefined && this.guideOpen() === undefined) this.setGuide(!developed)
   }
 
   changeView(request: BoardViewRequest) {
@@ -114,7 +146,9 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
   /** The part of the board the panels over it leave free. */
   private boardInsets(): BoardInsets {
     const panel = this.sidebarOpen() && !isMobileLayout()
-    return { top: 88, right: 32, bottom: 88, left: panel ? PANEL_INSET + 16 : 32 }
+    // Nothing while the guide is closed or the board is too narrow to show it.
+    const guideWidth = this.guide?.nativeElement.offsetWidth
+    return { top: 88, right: guideWidth ? guideWidth + 32 : 32, bottom: 88, left: panel ? PANEL_INSET + 16 : 32 }
   }
 
   closeLinearView() {
@@ -130,6 +164,11 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
 
   revealPlayingNode(nodeId: string) {
     this.board?.revealNode(nodeId)
+  }
+
+  /** A node the guide talks about, clear of the guide itself. */
+  showNode(nodeId: string) {
+    this.board?.revealNode(nodeId, this.boardInsets())
   }
 
   startResize(event: PointerEvent) {
@@ -174,6 +213,8 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
   private readonly route = inject(ActivatedRoute)
   private readonly router = inject(Router)
   private readonly destroyRef = inject(DestroyRef)
+  readonly viewport = inject(ViewportService)
+  private readonly guideProgress = inject(BoardGuideProgressService)
 
   constructor(
     private db: DatabaseService,
@@ -244,6 +285,7 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
   ngOnInit(): void {
     // Authors are here to edit, so have the editor ready before the first click.
     this.editorLoader.prefetchWhenIdle()
+    this.offerGuide()
     // /story/:storyId/board opens that story; /board, the last one edited.
     this.route.paramMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
       const storyId = params.get('storyId')

@@ -74,11 +74,17 @@
         }
       </dl>
       <!-- The rest of the help, for the questions shortcuts do not answer. -->
-      <a class="shortcuts__guide" [href]="docsUrl()" target="_blank" rel="noopener noreferrer">
-        <img width="14" src="/assets/icons/docs.svg" alt="" />
-        {{ 'dashboard.shortcuts.guide' | t }}
-        <span aria-hidden="true">↗</span>
-      </a>
+      <div class="shortcuts__more">
+        <button type="button" class="shortcuts__guide shortcuts__guide--start" (click)="shortcutsPanel.hidePopover(); guideRequested.emit()">
+          <img width="14" src="/assets/icons/flag.svg" alt="" />
+          {{ 'dashboard.boardGuide.title' | t }}
+        </button>
+        <a class="shortcuts__guide" [href]="docsUrl()" target="_blank" rel="noopener noreferrer">
+          <img width="14" src="/assets/icons/docs.svg" alt="" />
+          {{ 'dashboard.shortcuts.guide' | t }}
+          <span aria-hidden="true">↗</span>
+        </a>
+      </div>
     </div>
   </div>
 }

@@ -34,7 +34,9 @@ describe('ModalService', () => {
 
   it('closes the dialog on any other navigation', async () => {
     modal.launch(TestDialogComponent)
+    expect(modal.isOpen()).toBeTrue()
     await router.navigateByUrl('/dashboard')
     expect(open()).toBeNull()
+    expect(modal.isOpen()).toBeFalse()
   })
 })

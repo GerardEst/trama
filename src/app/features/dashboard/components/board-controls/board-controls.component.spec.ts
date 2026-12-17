@@ -73,7 +73,7 @@ describe('BoardControlsComponent', () => {
     const view = spyOn(component.viewRequested, 'emit')
     const end = host().querySelector<HTMLElement>('.controls--end')!
     expect(end.querySelector('.zoom')?.textContent?.trim()).toBe('34%')
-    const buttons = Array.from(end.querySelectorAll<HTMLButtonElement>('button')).filter((button) => !button.classList.contains('help'))
+    const buttons = Array.from(end.querySelectorAll<HTMLButtonElement>('button')).filter((button) => !button.matches('.help, .shortcuts *'))
     expect(buttons.map((button) => button.getAttribute('aria-label') ?? button.title))
       .toEqual(['Zoom out', 'Zoom 34%. Back to 100%', 'Zoom in', 'Fit the story on screen', 'Go to Start'])
     buttons.forEach((button) => button.click())
@@ -105,5 +105,13 @@ describe('BoardControlsComponent', () => {
     const requested = spyOn(component.createMenuRequested, 'emit')
     host().querySelector<HTMLButtonElement>('polo-basic-button.createMenu button')!.click()
     expect(requested).toHaveBeenCalledTimes(1)
+  })
+
+  it('brings back the guide from the help', () => {
+    const requested = spyOn(component.guideRequested, 'emit')
+    component.toggleShortcuts()
+    host().querySelector<HTMLButtonElement>('.shortcuts__guide--start')!.click()
+    expect(requested).toHaveBeenCalledTimes(1)
+    expect(host().querySelector('.shortcuts')!.matches(':popover-open')).toBeFalse()
   })
 })

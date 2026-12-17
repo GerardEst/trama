@@ -506,7 +506,7 @@ export class BoardComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   /** Reveal a playthrough node without changing the author's editing selection. */
-  public revealNode(nodeId: string) {
+  public revealNode(nodeId: string, insets?: BoardInsets) {
     const node = this.activeStory.entireTree().nodes.find(node => node.id === nodeId)
     if (!node) return
     this.cancelNodeReveal()
@@ -514,7 +514,7 @@ export class BoardComponent implements OnInit, AfterViewInit, OnDestroy {
     this.revealFrame = requestAnimationFrame(() => {
       this.revealFrame = undefined
       const current = this.activeStory.entireTree().nodes.find(node => node.id === nodeId)
-      if (current) this.panzoom.centerToNode(current, true)
+      if (current) this.panzoom.centerToNode(current, true, insets)
       this.refreshFlows()
     })
   }
