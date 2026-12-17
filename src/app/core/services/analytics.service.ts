@@ -12,11 +12,14 @@ interface StoredConsent {
   at: number
 }
 
+export type EventProperties = Record<string, string | number | boolean | null>
+
 /** The part of PostHog the app uses. index.html loads it, only on trama.app. */
 export interface PostHogClient {
   opt_in_capturing(): void
   opt_out_capturing(): void
   identify(distinctId: string, properties?: Record<string, string>): void
+  capture(event: string, properties?: EventProperties): void
   reset(): void
 }
 
@@ -73,6 +76,15 @@ export class AnalyticsService {
       this.identified = null
       this.posthog()?.opt_out_capturing()
     }
+  }
+
+  /**
+   * Something the author did in the app. Only with their consent: without it, the privacy policy
+   * says that just visits are counted. Never anything they wrote in a story.
+   */
+  track(event: string, properties?: EventProperties) {
+    if (this.consentState() !== 'granted') return
+    this.posthog()?.capture(event, properties)
   }
 
   /** On sign-out, so the next person on this browser is not counted as this author. */

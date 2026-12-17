@@ -36,6 +36,7 @@ describe('AnalyticsService', () => {
       'opt_in_capturing',
       'opt_out_capturing',
       'identify',
+      'capture',
       'reset',
     ])
     user = signal<appUser | null>(null)
@@ -99,6 +100,16 @@ describe('AnalyticsService', () => {
     expect(posthog.opt_out_capturing).toHaveBeenCalled()
     expect(posthog.identify).not.toHaveBeenCalled()
     expect(localStorage.getItem(ANALYTICS_CONSENT_KEY)).toBeNull()
+  })
+
+  it('tells what the author does only while they consent', () => {
+    const analytics = create()
+    analytics.track('guide_shown')
+    analytics.decide('granted')
+    analytics.track('guide_shown', { guide: 'basics' })
+    analytics.decide('denied')
+    analytics.track('guide_closed')
+    expect(posthog.capture).toHaveBeenCalledOnceWith('guide_shown', { guide: 'basics' })
   })
 
   it('forgets the identified author on sign-out', () => {

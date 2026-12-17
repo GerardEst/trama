@@ -3,6 +3,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing'
 
 import { BoardGuideComponent } from './board-guide.component'
 import { BoardGuideProgressService, Guide, GUIDES, GuideStep } from './board-guide-progress.service'
+import { AnalyticsConsent, AnalyticsService } from 'src/app/core/services/analytics.service'
 import { ModalService } from 'src/app/core/services/modal.service'
 import { I18nService } from 'src/app/core/i18n/i18n.service'
 import { ActiveStoryService } from 'src/app/shared/services/active-story.service'
@@ -18,6 +19,8 @@ describe('BoardGuideComponent', () => {
   const done = signal<ReadonlySet<GuideStep>>(new Set())
   const current = (guide: Guide) => GUIDES[guide].find((name) => !done().has(name))
   const complete = jasmine.createSpy('complete')
+  const consent = signal<AnalyticsConsent | null>('granted')
+  const track = jasmine.createSpy('track')
   let previousGuide: string | null
   const host = () => fixture.nativeElement as HTMLElement
   const step = (name: GuideStep) => host().querySelector<HTMLElement>(`[data-step="${name}"]`)!
@@ -34,12 +37,15 @@ describe('BoardGuideComponent', () => {
   beforeEach(() => {
     dark.set(false)
     done.set(new Set())
+    consent.set('granted')
+    track.calls.reset()
     previousGuide = localStorage.getItem('polo-board-guide-level')
     localStorage.removeItem('polo-board-guide-level')
     TestBed.configureTestingModule({
       imports: [BoardGuideComponent],
       providers: [
         { provide: ThemeService, useValue: { dark } },
+        { provide: AnalyticsService, useValue: { consent, track } },
         { provide: BoardGuideProgressService, useValue: { done, current, complete } },
       ],
     })
@@ -181,6 +187,55 @@ describe('BoardGuideComponent', () => {
       done.set(new Set<GuideStep>(['requirements']))
       open('requirements')
       expect(guide.tour()).toBeUndefined()
+    })
+  })
+
+  describe('what it tells analytics', () => {
+    const told = (event: string) => track.calls.allArgs().filter(([name]) => name === event).map(([, properties]) => properties)
+
+    it('counts each step as it is done, and the end of the guide, once', () => {
+      expect(told('guide_shown')).toEqual([{ guide: 'basics', steps_done: 0 }])
+      reach(1)
+      reach(0)
+      reach(1)
+      expect(told('guide_step_completed')).toEqual([{ guide: 'basics', step: 'start', steps_done: 1 }])
+      reach(5)
+      expect(told('guide_completed')).toEqual([])
+      reach(6)
+      expect(told('guide_step_completed').map(({ step }) => step)).toEqual([...GUIDES.basics])
+      expect(told('guide_completed')).toEqual([{ guide: 'basics' }])
+    })
+
+    it('does not count what another story already had done', () => {
+      TestBed.inject(ActiveStoryService).load('finished-story', 'Story', { nodes: [] })
+      reach(6)
+      expect(told('guide_step_completed')).toEqual([])
+      expect(told('guide_completed')).toEqual([])
+    })
+
+    it('says where the author closes it', () => {
+      reach(2)
+      host().querySelector<HTMLButtonElement>('.close')!.click()
+      expect(told('guide_closed')).toEqual([{ guide: 'basics', step: 'answers', steps_done: 2 }])
+    })
+
+    it('counts the guide as shown once an author who is looking at it consents', () => {
+      consent.set(null)
+      track.calls.reset()
+      const later = TestBed.createComponent(BoardGuideComponent)
+      later.detectChanges()
+      expect(told('guide_shown')).toEqual([])
+      later.destroy()
+      consent.set('granted')
+      fixture.detectChanges()
+      expect(told('guide_shown')).toEqual([{ guide: 'basics', steps_done: 0 }])
+    })
+
+    it('tells how a tour starts and ends', () => {
+      fixture.componentInstance.startTour('merge')
+      fixture.componentInstance.endTour('merge', 'left')
+      expect(told('guide_tour_started')).toEqual([{ step: 'merge', automatic: false }])
+      expect(told('guide_tour_ended')).toEqual([{ step: 'merge', how: 'left' }])
     })
   })
 

@@ -7,7 +7,7 @@
       'dashboard.boardGuide.progress' | t: { done: doneCount(), total: steps().length }
     }}</span>
     <button class="close" type="button" [attr.aria-label]="'dashboard.boardGuide.close' | t" [title]="'dashboard.boardGuide.close' | t"
-      (click)="closed.emit()">
+      (click)="close()">
       <img width="12" src="/assets/icons/close.svg" alt="" />
     </button>
   </div>
@@ -42,7 +42,7 @@
             @if (tourOf(step); as tourStep) {
               @if (canTour(tourStep)) {
                 <polo-basic-button class="step__tour" type="primary" [label]="'dashboard.boardGuide.tour.start' | t"
-                  [text]="('dashboard.boardGuide.tour.start' | t) + ' →'" (click)="tour.set(tourStep)" />
+                  [text]="('dashboard.boardGuide.tour.start' | t) + ' →'" (click)="startTour(tourStep)" />
               } @else if (tourStep !== 'merge') {
                 <p class="step__needs">{{ 'dashboard.boardGuide.tour.needsAnswer' | t }}</p>
               }

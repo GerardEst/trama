@@ -1,6 +1,7 @@
 import { Component, ElementRef, afterNextRender, Injector, computed, effect, inject, output, signal, untracked } from '@angular/core'
 import { TranslatePipe } from 'src/app/core/i18n/translate.pipe'
 import { I18nService } from 'src/app/core/i18n/i18n.service'
+import { AnalyticsService } from 'src/app/core/services/analytics.service'
 import { ModalService } from 'src/app/core/services/modal.service'
 import { BasicButtonComponent } from 'src/app/shared/components/ui/basic-button/basic-button.component'
 import type { TranslationKey } from 'src/app/core/i18n/i18n.types'
@@ -65,6 +66,7 @@ export class BoardGuideComponent {
   private readonly activeStory = inject(ActiveStoryService)
   private readonly logicWindow = inject(LogicWindowService)
   private readonly modal = inject(ModalService)
+  private readonly analytics = inject(AnalyticsService)
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef)
   private readonly injector = inject(Injector)
   readonly progress = inject(BoardGuideProgressService)
@@ -81,7 +83,7 @@ export class BoardGuideComponent {
   readonly guide = signal<Guide>(savedGuide())
   readonly steps = computed<readonly GuideStep[]>(() => GUIDES[this.guide()])
   readonly current = computed(() => this.progress.current(this.guide()))
-  readonly doneCount = computed(() => this.steps().filter((step) => this.progress.done().has(step)).length)
+  readonly doneCount = computed(() => this.stepsDone(this.guide()))
 
   /** What the author opened, or closed, by hand. It counts until the story reaches another step. */
   private readonly chosen = signal<{ step?: GuideStep; during: string } | undefined>(undefined)
@@ -95,6 +97,8 @@ export class BoardGuideComponent {
   readonly tour = signal<TourStep | undefined>(undefined)
   /** The author left these, so they only come back if asked for. */
   private readonly leftTours = new Set<TourStep>()
+  /** The steps already done in the open story, so only the ones done from then on are counted. */
+  private counted?: { storyId: string; steps: Set<GuideStep> }
 
   constructor() {
     // Opening one of these windows for the first time is when its explanation is needed.
@@ -103,9 +107,20 @@ export class BoardGuideComponent {
       if (!step) return
       untracked(() => {
         if (this.guide() !== 'advanced' || this.tour() === step || this.leftTours.has(step) || this.progress.done().has(step)) return
-        this.tour.set(step)
+        this.startTour(step, true)
       })
     }, { allowSignalWrites: true })
+    // New authors see the guide before they answer about analytics, so it also counts once they accept.
+    effect(() => {
+      const guide = this.guide()
+      if (this.analytics.consent() !== 'granted') return
+      untracked(() => this.analytics.track('guide_shown', { guide, steps_done: this.stepsDone(guide) }))
+    })
+    effect(() => {
+      const storyId = this.activeStory.storyId()
+      const done = this.progress.done()
+      untracked(() => this.countSteps(storyId, done))
+    })
     // A tour is over everything, so it would cover the modal.
     effect(() => {
       if (this.modal.isOpen()) this.tour.set(undefined)
@@ -113,6 +128,35 @@ export class BoardGuideComponent {
   }
 
   readonly docsHome = computed(() => siteUrl(this.i18n.lang(), SITE_PAGES.features))
+
+  private stepsDone(guide: Guide) {
+    return GUIDES[guide].filter((step) => this.progress.done().has(step)).length
+  }
+
+  private countSteps(storyId: string, done: ReadonlySet<GuideStep>) {
+    if (this.counted?.storyId !== storyId) {
+      this.counted = { storyId, steps: new Set(done) }
+      return
+    }
+    for (const guide of Object.keys(GUIDES) as Guide[]) {
+      const steps = GUIDES[guide].filter((step) => done.has(step) && !this.counted?.steps.has(step))
+      for (const step of steps) {
+        this.counted.steps.add(step)
+        this.analytics.track('guide_step_completed', { guide, step, steps_done: this.stepsDone(guide) })
+      }
+      if (steps.length && !this.progress.current(guide)) this.analytics.track('guide_completed', { guide })
+    }
+  }
+
+  close() {
+    this.analytics.track('guide_closed', { guide: this.guide(), step: this.current() ?? null, steps_done: this.doneCount() })
+    this.closed.emit()
+  }
+
+  startTour(step: TourStep, automatic = false) {
+    this.tour.set(step)
+    this.analytics.track('guide_tour_started', { step, automatic })
+  }
 
   toggle(step: GuideStep) {
     this.chosen.set({ step: this.opened() === step ? undefined : step, during: this.moment() })
@@ -139,6 +183,7 @@ export class BoardGuideComponent {
 
   endTour(step: TourStep, how: 'finished' | 'left' | 'gone') {
     this.tour.set(undefined)
+    this.analytics.track('guide_tour_ended', { step, how })
     if (how === 'left') this.leftTours.add(step)
     // Reading these to the end is enough to go on to the next step.
     if (how === 'finished' && (step === 'nodeTypes' || step === 'merge') && !this.progress.done().has(step)) this.progress.complete(step)
